@@ -1,13 +1,21 @@
 {% extends "core/record_form.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Record a specimen on an accession, decide one on receipt, or correct one: core/record_form.html
 with the accession (and the specimen's identifier, which never changes). The deviation and the
 rejection sections apply only to their decision; what is typed in the other is left out. Context:
 as core/record_form.html (form is accessions.specimen_forms.AddSpecimenForm, DecideForm or
-CorrectSpecimenForm), accession, specimen (deciding or correcting).
+CorrectSpecimenForm), heading, accession, specimen (deciding or correcting, worded by
+accessions.specimen_wording).
+The page is translated (core.language), so <main> says it is in the person's language: identifiers,
+animals, groups, specimen types and rejection reasons stay as recorded, each set apart so that it
+keeps its order right to left.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading }}{% endblock %}
 {% block content %}
-<p class="vr-muted">{% if specimen %}<span class="vr-id">{{ specimen.display_code }}</span> of accession{% else %}Accession{% endif %} <span class="vr-id">{{ accession.number }}</span>, collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>, received <time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time>.{% if not specimen %} The specimen takes the accession's number and its place on it; the identifier is never given again.{% endif %} Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one.</p>
+{% with collected=accession.collected_on|date:"Y-m-d" received_at=accession.received_at|date:"c" received=accession.received_at|date:"Y-m-d H:i" %}
+<p class="vr-muted vr-specimen-lead">{% if specimen %}{% blocktranslate with specimen=specimen.name number=accession.number %}<span class="vr-id vr-id-wrap vr-id-whole">{{ specimen }}</span> of accession <span class="vr-id">{{ number }}</span>, collected <time datetime="{{ collected }}">{{ collected }}</time>, received <time datetime="{{ received_at }}">{{ received }}</time>.{% endblocktranslate %}{% else %}{% blocktranslate with number=accession.number %}Accession <span class="vr-id">{{ number }}</span>, collected <time datetime="{{ collected }}">{{ collected }}</time>, received <time datetime="{{ received_at }}">{{ received }}</time>.{% endblocktranslate %} {% translate "The specimen takes the accession's number and its place on it; the identifier is never given again." %}{% endif %} {% translate "Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one." %}</p>
+{% endwith %}
 {{ block.super }}
 {% endblock %}

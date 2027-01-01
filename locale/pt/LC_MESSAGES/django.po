@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:18-0500\n"
+"POT-Creation-Date: 2026-12-31 23:20-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -128,17 +128,8 @@ msgstr "A entrada foi recebida em %(day)s."
 msgid "%(specimen)s was made from this specimen on %(day)s."
 msgstr "%(specimen)s foi preparada a partir desta amostra em %(day)s."
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first} {second}"
-
 msgid "Choose a specimen type offered on this form."
 msgstr "Escolha um tipo de amostra oferecido neste formulário."
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "(retirado)"
 
 msgctxt "derived specimen"
 msgid "Kind"
@@ -238,6 +229,9 @@ msgstr "Recebidas desde"
 msgid "Received to"
 msgstr "Recebidas até"
 
+msgid "The draw date must match the collection date of the specimen ordered against."
+msgstr "A data da recolha de sangue tem de coincidir com a data de colheita da amostra para a qual o teste foi pedido."
+
 msgid "Any priority"
 msgstr "Qualquer prioridade"
 
@@ -272,6 +266,13 @@ msgstr "Há testes pedidos para esta amostra (%(names)s). Cancele-os antes de a 
 msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
 msgstr "Os resultados de testes desta amostra estão revistos (%(names)s): só mudam através de uma retificação do relatório, pelo que a amostra não é rejeitada e o seu tipo e o seu animal ou grupo ficam como estão."
 
+#, python-format
+msgid "Results of %(names)s are reviewed: what they were judged against (the collection day, and the species and any individual breed, sex and age as the accession recorded them) changes only through an amendment. Nothing was saved."
+msgstr "Os resultados de %(names)s estão revistos: os dados com que foram avaliados (o dia da colheita, a espécie e, quando existam, a raça, o sexo e a idade do animal tal como constam da entrada) só mudam através de uma retificação do relatório. Nada foi guardado."
+
+msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
+msgstr "Esta amostra mantém o animal indicado no seu pedido oficial cancelado. Registe uma amostra separada para outro animal."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "Esta entrada tem um relatório emitido. Os seus registos de pools já não mudam."
 
@@ -283,6 +284,141 @@ msgstr "Uma ordem deste pool tem resultados. A sua composição já não muda."
 
 msgid "This page is out of date. Reload it, check your choices and save again."
 msgstr "Esta página está desatualizada. Recarregue-a, verifique as suas escolhas e guarde novamente."
+
+msgid "Choose a specimen type from the list."
+msgstr "Escolha um tipo de amostra da lista."
+
+msgid "Choose a reason from the list."
+msgstr "Escolha um motivo da lista."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(retirado)"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "(retirado)"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgid "Choose the animal"
+msgstr "Escolha o animal"
+
+msgid "One of the accession's animals."
+msgstr "Um dos animais da entrada."
+
+msgid "Containers"
+msgstr "Recipientes"
+
+msgid "How many tubes, cups, jars or bags it came in."
+msgstr "Em quantos tubos, copos, frascos ou sacos chegou."
+
+msgid "Collection date"
+msgstr "Data de colheita"
+
+msgid "Shows the accession's collection date. Change it only when this specimen was collected on another day."
+msgstr "Mostra a data de colheita da entrada. Altere-a apenas se esta amostra foi colhida noutro dia."
+
+msgid "Coolant on arrival"
+msgstr "Refrigeração à chegada"
+
+msgid "Choose what was found"
+msgstr "Escolha o que foi encontrado"
+
+msgid "The coolant as it was found when the package was opened."
+msgstr "O estado da refrigeração ao abrir a embalagem."
+
+msgid "Container problems"
+msgstr "Problemas dos recipientes"
+
+msgid "Leave all clear when the containers arrived intact and labelled."
+msgstr "Não assinale nada se os recipientes chegaram intactos e rotulados."
+
+msgid "Decision"
+msgstr "Decisão"
+
+msgid "A specimen not decided yet, or rejected, takes no tests."
+msgstr "Uma amostra ainda sem decisão, ou rejeitada, não aceita testes."
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "Desvio"
+
+msgid "How it departs from what the laboratory specifies, for example haemolysed or warm on arrival."
+msgstr "Em que difere do que o laboratório especifica, por exemplo, hemolisada ou quente à chegada."
+
+msgid "Client consulted"
+msgstr "Cliente consultado"
+
+msgid "Client asked for testing to go ahead"
+msgstr "O cliente pediu para prosseguir com os testes"
+
+msgid "Tick when the client, consulted, asked the laboratory to test it all the same."
+msgstr "Assinale se o cliente, depois de consultado, pediu ao laboratório para a testar mesmo assim."
+
+msgid "Statement for the report"
+msgstr "Declaração para o relatório"
+
+msgid "Printed on the report: which results the deviation may affect."
+msgstr "Impressa no relatório: que resultados o desvio pode afetar."
+
+msgid "Reason for rejecting"
+msgstr "Motivo da rejeição"
+
+msgid "Choose a reason"
+msgstr "Escolha um motivo"
+
+msgid "From the laboratory's list of rejection reasons."
+msgstr "Da lista de motivos de rejeição do laboratório."
+
+msgid "Note on the rejection"
+msgstr "Nota sobre a rejeição"
+
+msgid "What was found, and what the client was told."
+msgstr "O que foi encontrado e o que foi dito ao cliente."
+
+msgid "Specimen"
+msgstr "Amostra"
+
+msgid "On arrival"
+msgstr "À chegada"
+
+msgid "Receipt decision"
+msgstr "Decisão de receção"
+
+msgctxt "specimen"
+msgid "Pool"
+msgstr "Pool"
+
+msgid "The external pool identifier stays fixed."
+msgstr "O identificador externo do pool não muda."
+
+msgid "Animal or group"
+msgstr "Animal ou grupo"
+
+msgid "Choose the animal or group"
+msgstr "Escolha o animal ou grupo"
+
+msgid "One animal or group on this accession."
+msgstr "Um animal ou grupo desta entrada."
+
+msgid "Enter the date again. The accession collection date you saw before sign-in could not be confirmed."
+msgstr "Introduza novamente a data. Não foi possível confirmar a data de colheita da entrada que viu antes de iniciar sessão."
+
+msgid "Choose again. The original wording could not be confirmed after sign-in."
+msgstr "Escolha novamente. Não foi possível confirmar o texto original depois de iniciar sessão."
+
+msgid "One fewer container"
+msgstr "Menos um recipiente"
+
+msgid "One more container"
+msgstr "Mais um recipiente"
 
 msgid "Yes"
 msgstr "Sim"
@@ -296,9 +432,6 @@ msgstr "Qualquer decisão"
 msgid "May take tests"
 msgstr "Admite testes"
 
-msgid "Decision"
-msgstr "Decisão"
-
 msgid "May take tests: accepted, or accepted with a deviation."
 msgstr "Admite testes: aceite, ou aceite com um desvio."
 
@@ -308,14 +441,8 @@ msgstr "Entrada"
 msgid "Consulted or not"
 msgstr "Consultado ou não"
 
-msgid "Client consulted"
-msgstr "Cliente consultado"
-
 msgid "Any reason"
 msgstr "Qualquer motivo"
-
-msgid "Reason for rejecting"
-msgstr "Motivo da rejeição"
 
 msgid "Decided from"
 msgstr "Decididas desde"
@@ -329,11 +456,44 @@ msgstr "Amostra, entrada, animal, grupo ou pool"
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "Não repita aqui o nome nem os contactos de uma pessoa; o texto fica no histórico do registo."
 
-msgid "This specimen is already decided. Correct it with a reason instead."
-msgstr "Já foi tomada a decisão sobre esta amostra. Corrija-a antes, indicando um motivo."
-
 msgid "Corrections recorded with their reason."
 msgstr "Correções registadas com o respetivo motivo."
+
+#, python-brace-format
+msgid "Add specimen to {accession}"
+msgstr "Adicionar amostra à entrada {accession}"
+
+#, python-brace-format
+msgid "Decide {specimen}"
+msgstr "Decidir sobre a amostra {specimen}"
+
+#, python-brace-format
+msgid "Correct {specimen}"
+msgstr "Corrigir a amostra {specimen}"
+
+#, python-brace-format
+msgid "Receipt decisions for {accession}"
+msgstr "Decisões de receção da entrada {accession}"
+
+msgid "Record specimen"
+msgstr "Registar amostra"
+
+msgid "Add specimen"
+msgstr "Adicionar amostra"
+
+msgid "Record decision"
+msgstr "Registar decisão"
+
+msgctxt "specimen"
+msgid "Decide"
+msgstr "Decidir"
+
+msgctxt "specimen"
+msgid "Correct"
+msgstr "Corrigir"
+
+msgid "Receipt decisions"
+msgstr "Decisões de receção"
 
 msgid "No coolant (ambient)"
 msgstr "Sem refrigeração (temperatura ambiente)"
@@ -390,37 +550,9 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "Extrato de ácido nucleico"
 
-msgid "Animal"
-msgstr "Animal"
-
 msgctxt "animal group"
 msgid "Group"
 msgstr "Grupo"
-
-msgid "Containers"
-msgstr "Recipientes"
-
-msgid "Collection date"
-msgstr "Data de colheita"
-
-msgid "Coolant on arrival"
-msgstr "Refrigeração à chegada"
-
-msgid "Container problems"
-msgstr "Problemas dos recipientes"
-
-msgctxt "specimen"
-msgid "Deviation"
-msgstr "Desvio"
-
-msgid "Client asked for testing to go ahead"
-msgstr "O cliente pediu para prosseguir com os testes"
-
-msgid "Statement for the report"
-msgstr "Declaração para o relatório"
-
-msgid "Note on the rejection"
-msgstr "Nota sobre a rejeição"
 
 msgid "Derived specimen recorded"
 msgstr "Amostra derivada registada"
@@ -444,6 +576,10 @@ msgid "Specimen corrected"
 msgstr "Amostra corrigida"
 
 #, python-brace-format
+msgid "Specimen {specimen} recorded: {decision}."
+msgstr "Amostra {specimen} registada: {decision}."
+
+#, python-brace-format
 msgid "Derived specimen {specimen} recorded."
 msgstr "Amostra derivada {specimen} registada."
 
@@ -460,6 +596,10 @@ msgctxt "specimen decision"
 msgid "{specimen}: {decision}."
 msgstr "{specimen}: {decision}."
 
+#, python-format
+msgid "Pool %(number)s"
+msgstr "Pool %(number)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -472,9 +612,6 @@ msgstr "{time} por {person}"
 
 msgid ", "
 msgstr ", "
-
-msgid "Animal or group"
-msgstr "Animal ou grupo"
 
 #, python-brace-format
 msgid "Membership {number} · {count} member specimen."
@@ -495,6 +632,12 @@ msgstr "Esta entrada está cancelada. Não aceita novas amostras, e as suas amos
 msgid "Change at least one detail before saving."
 msgstr "Altere pelo menos um dado antes de guardar."
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "Já foi tomada a decisão sobre esta amostra. Corrija-a antes, indicando um motivo."
+
+msgid "Choose an animal or group on this accession."
+msgstr "Escolha um animal ou grupo desta entrada."
+
 msgid "Choose an active specimen type."
 msgstr "Escolha um tipo de amostra ativo."
 
@@ -502,8 +645,35 @@ msgstr "Escolha um tipo de amostra ativo."
 msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
 msgstr "Este tipo de amostra chama-se agora %(name)s. Verifique a escolha e guarde novamente; nada foi guardado."
 
+msgid "Choose an active rejection reason."
+msgstr "Escolha um motivo de rejeição ativo."
+
+#, python-format
+msgid "This rejection reason now reads: %(label)s. Check the choice and save again; nothing was saved."
+msgstr "Este motivo de rejeição passou a ser: %(label)s. Verifique a escolha e guarde novamente; nada foi guardado."
+
 msgid "This day has not come yet."
 msgstr "Este dia ainda não chegou."
+
+msgid "The collection date cannot follow the day the accession was received."
+msgstr "A data de colheita não pode ser posterior ao dia em que a entrada foi recebida."
+
+#, python-format
+msgid "The accession's collection date is now %(day)s. Check this specimen's collection date and save again; nothing was saved."
+msgstr "A data de colheita da entrada é agora %(day)s. Verifique a data de colheita desta amostra e guarde novamente; nada foi guardado."
+
+#, python-format
+msgid "%(animal)s was born on %(day)s, after this collection date."
+msgstr "%(animal)s nasceu em %(day)s, depois desta data de colheita."
+
+msgid "Required for this decision."
+msgstr "Obrigatório para esta decisão."
+
+msgid "Record that the client was consulted when they asked."
+msgstr "Se o cliente o pediu, indique também que foi consultado."
+
+msgid "Other specimens were made from this one. It cannot be rejected or moved to another animal or group."
+msgstr "Foram preparadas outras amostras a partir desta. Não pode ser rejeitada nem passada para outro animal ou grupo."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "Nesse mesmo momento estava a ser guardada outra alteração a estes registos. Nada foi guardado; o que escreveu foi mantido. Guarde novamente."
@@ -644,10 +814,6 @@ msgid "Purpose"
 msgstr "Finalidade"
 
 #, python-format
-msgid "Pool %(number)s"
-msgstr "Pool %(number)s"
-
-#, python-format
 msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 msgstr "Amostra derivada <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 
@@ -661,9 +827,6 @@ msgstr "Dados atuais da amostra"
 msgid "Specimen identifier"
 msgstr "Identificador da amostra"
 
-msgid "Receipt decision"
-msgstr "Decisão de receção"
-
 #, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "Entrada <span class=\"vr-id\">%(number)s</span>"
@@ -674,18 +837,12 @@ msgstr "Imprimir etiquetas"
 msgid "Correct specimen"
 msgstr "Corrigir amostra"
 
-msgid "Record decision"
-msgstr "Registar decisão"
-
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
 msgstr "Esta amostra não aceita testes. O relatório inclui-a com o motivo: <bdi>%(reason)s</bdi>."
 
 msgid "This specimen takes no tests until it is accepted."
 msgstr "Esta amostra não aceita testes até ser aceite."
-
-msgid "Specimen"
-msgstr "Amostra"
 
 msgid "External pool identifier"
 msgstr "Identificador externo do pool"
@@ -714,9 +871,6 @@ msgstr "Composição %(number)s (atual)"
 msgid "Membership %(number)s"
 msgstr "Composição %(number)s"
 
-msgid "On arrival"
-msgstr "À chegada"
-
 msgctxt "container problem"
 msgid "None"
 msgstr "Nenhum"
@@ -724,10 +878,6 @@ msgstr "Nenhum"
 msgctxt "column"
 msgid "Decided"
 msgstr "Decidida"
-
-msgctxt "rejection reason"
-msgid "(retired)"
-msgstr "(retirado)"
 
 msgid "History"
 msgstr "Histórico"
@@ -737,6 +887,20 @@ msgstr "Sem alterações registadas"
 
 msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
 msgstr "O registo da amostra, a sua decisão e as suas correções aparecem aqui com os respetivos motivos."
+
+#, python-format
+msgid "<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> of accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "Amostra <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> da entrada <span class=\"vr-id\">%(number)s</span>, colhida em <time datetime=\"%(collected)s\">%(collected)s</time> e recebida em <time datetime=\"%(received_at)s\">%(received)s</time>."
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "Entrada <span class=\"vr-id\">%(number)s</span>, com colheita em <time datetime=\"%(collected)s\">%(collected)s</time> e receção em <time datetime=\"%(received_at)s\">%(received)s</time>."
+
+msgid "The specimen takes the accession's number and its place on it; the identifier is never given again."
+msgstr "A amostra recebe o número da entrada e o seu lugar nela; o identificador nunca é atribuído de novo."
+
+msgid "Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one."
+msgstr "Preencha a secção do desvio apenas para uma amostra aceite com um desvio, e a da rejeição apenas para uma amostra rejeitada."
 
 msgid "Filter specimens"
 msgstr "Filtrar amostras"
@@ -762,6 +926,49 @@ msgstr "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgid "Client not consulted"
 msgstr "Cliente não consultado"
+
+msgctxt "progress"
+msgid "decided"
+msgstr "com decisão"
+
+#, python-format
+msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+msgstr "Entrada <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Colhida em <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
+msgstr "Decida sobre cada amostra à medida que a retira da caixa. Uma amostra ainda sem decisão, ou rejeitada, não aceita testes. A refrigeração e os problemas dos recipientes são registados ao adicionar a amostra; uma amostra já registada altera-se com «Corrigir» e um motivo."
+
+msgid "Save and next specimen"
+msgstr "Guardar e passar à amostra seguinte"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "Aceite com um desvio"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "Rejeitada"
+
+msgid "Add each specimen that came with the accession below."
+msgstr "Adicione abaixo cada amostra que chegou com a entrada."
+
+msgid "Add a specimen"
+msgstr "Adicionar uma amostra"
+
+msgid "Save and add another"
+msgstr "Guardar e adicionar outra"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>, the accession's date."
+msgstr "Colhida em <time datetime=\"%(day)s\">%(day)s</time>, a data da entrada."
+
+msgctxt "collection date"
+msgid "Change"
+msgstr "Alterar"
 
 msgid "Filter the worklist"
 msgstr "Filtrar a lista de trabalho"
@@ -862,14 +1069,6 @@ msgstr "Ainda sem decisão"
 msgctxt "specimen decision"
 msgid "Accepted"
 msgstr "Aceite"
-
-msgctxt "specimen decision"
-msgid "Accepted with a deviation"
-msgstr "Aceite com um desvio"
-
-msgctxt "specimen decision"
-msgid "Rejected"
-msgstr "Rejeitada"
 
 msgctxt "order status"
 msgid "Ordered"
@@ -6116,10 +6315,6 @@ msgstr "Recebida em <time datetime=\"%(iso)s\">%(day)s</time>"
 
 msgid "No submitting site"
 msgstr "Sem local de envio"
-
-#, python-format
-msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "Colhida em <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "No eligible released values."
 msgstr "Sem valores emitidos elegíveis."

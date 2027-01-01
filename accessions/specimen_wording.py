@@ -1,7 +1,8 @@
 """What a specimen's own page says of it, in the person's language (core.language): its kind,
 condition on arrival and receipt decision, its source, its orders, its history, and what the page
-confirms or refuses after one of its forms. The forms of a derived specimen take their words here
-too; the others are still in English. In English these are the words of the models. Identifiers,
+confirms or refuses after one of its forms. The forms of a received and of a derived specimen and
+the bench's Receipt decisions page take their words here too; those of a pool and those that order
+tests are still in English. In English these are the words of the models. Identifiers,
 names, specimen types, reasons and every text staff wrote stay as recorded, each set apart so that
 it keeps its order right to left."""
 
@@ -17,11 +18,11 @@ from catalog.models import SpecimenType
 from core.history import changes_basis
 from core.models import AuditEvent
 from core.templatetags.interface_language import in_order
-from runs.wording import apart, specimen_name, specimen_text
+from runs.wording import apart, isolated, specimen_name, specimen_text
 
 from .models import COLLECTION_BASIS_FIELDS
 from .specimen_models import ContainerProblem, CoolantState, DerivedKind
-from .wording import DECISION_NAMES
+from .wording import DECISION_NAMES, worded_subject
 
 COOLANT_NAMES = {
     CoolantState.NONE: _("No coolant (ambient)"),
@@ -74,6 +75,7 @@ EVENT_NAMES = {
 CORRECTIONS = ("specimen.corrected", "specimen.derived_corrected")
 
 # What the page confirms (accessions.specimen_views, derived_views and pool_views).
+RECORDED = gettext_noop("Specimen {specimen} recorded: {decision}.")  # on the bench's page
 DERIVED_RECORDED = gettext_noop("Derived specimen {specimen} recorded.")
 DERIVED_CORRECTED = gettext_noop("Derived specimen {specimen} corrected.")
 POOL_RECORDED = gettext_noop("Pool membership recorded for {specimen}.")
@@ -82,6 +84,15 @@ POOL_RECORDED = gettext_noop("Pool membership recorded for {specimen}.")
 def confirmed(text, specimen):
     """One of the confirmations above, naming `specimen`."""
     return format_html(gettext(text), specimen=specimen_name(specimen))
+
+
+def recorded(specimen):
+    """What the bench's page says once `specimen` is recorded."""
+    return format_html(
+        gettext(RECORDED),
+        specimen=specimen_name(specimen),
+        decision=DECISION_NAMES[specimen.decision],
+    )
 
 
 def decision_confirmed(specimen):
@@ -121,6 +132,30 @@ def worded_lineage(lineage):
 def page_titles(specimen):
     """The page's title as plain text, for the tab, and as a heading."""
     return specimen_text(specimen), specimen_name(specimen)
+
+
+def form_titles(text, **named):
+    """The title `text` of a form as plain text, for the tab, and as a heading. `named` is the
+    specimen or the accession number in it, set apart in both."""
+    ((name, record),) = named.items()
+    if name == "specimen":
+        plain, marked = specimen_text(record), specimen_name(record)
+    else:
+        plain, marked = isolated(record), in_order(record)
+    return gettext(text).format(**{name: plain}), format_html(gettext(text), **{name: marked})
+
+
+def worded_card(specimen):
+    """`specimen` as its card on the bench's Receipt decisions page shows it: worded, with its
+    animal's or group's signalment and subject_name."""
+    worded_specimen(specimen)
+    subject = worded_subject(specimen.subject)
+    if subject.is_pool:
+        text = gettext("Pool %(number)s") % {"number": isolated(subject.number)}
+        specimen.subject_name = apart(text)
+    else:
+        specimen.subject_name = in_order(subject.label)
+    return specimen
 
 
 def source_decision(received, url):

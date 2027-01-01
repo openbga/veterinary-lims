@@ -122,6 +122,10 @@
         {
           "label": "Access",
           "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open the page or save on it. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its cards, fields, help, choices, buttons and messages. Names, identifiers, animals, groups, specimen types and reasons for rejecting stay as entered. The accession's page and this help are in English."
         }
       ]
     }
@@ -136,6 +140,8 @@
     "accessions/templates/accessions/specimen_receipt.html",
     "core/widgets.py",
     "templates/django/forms/widgets/choice_buttons.html",
-    "accessions/tests/specimens/test_receipt_page.py"
+    "accessions/tests/specimens/test_receipt_page.py",
+    "accessions/specimen_wording.py",
+    "accessions/tests/test_received_form_languages.py"
   ]
 }

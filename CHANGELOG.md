@@ -2182,6 +2182,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Identifiers, animals, groups, specimen types, tests and reasons stay as entered. The forms that record, decide or
   correct a received specimen, record a pool or order tests are still in English.
 
+- **Changed:** The forms of a received specimen and Receipt decisions in each person's language (2026-12-31, Accessions)
+
+  **Add specimen**, **Record decision**, **Correct specimen** and the bench's **Receipt decisions** page are now in
+  the language each person chose: their fields, help, choices, buttons, messages and why an entry is refused.
+
+  Identifiers, animals, groups, specimen types, reasons for rejecting and what staff wrote stay as entered. The forms
+  that record a pool or order tests, and an accession's own page, are still in English.
+
 - **Changed:** The species pages in each person's language (2026-12-31, Species)
 
   The Species list, a species' own page with its tests, breeds and history, and the forms that add or change a species or a

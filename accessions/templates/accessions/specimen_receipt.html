@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Receipt decisions at the bench: every received specimen of one accession on one page, a card each
 in the accession's order, with how many are decided. A card not decided yet holds the decision as
@@ -7,94 +7,98 @@ large buttons, and opens only the chosen decision's fields (static/js/app.js; wi
 both sections show and what is typed in the other is left out). A decided card shows its decision
 and, for those who may, Correct. The Add a specimen card below records another specimen with the
 animal (as buttons up to six), type, containers, collection date, coolant, problems and decision.
-Context (accessions.specimen_views.specimen_receipt): accession, accession_url, cards (each
-specimen, its BenchDecideForm or None once decided, its anchor, can_correct and secondary: only the first card
-waiting carries the page's one primary button), decided, add_form (BenchAddForm), add_secondary (a card
-is waiting), crumbs.
+Context (accessions.specimen_views.specimen_receipt): heading, accession, accession_url, cards (each
+specimen, worded by accessions.specimen_wording.worded_card, its BenchDecideForm or None once
+decided, its anchor, can_correct and secondary: only the first card waiting carries the page's one
+primary button), decided, add_form (BenchAddForm), add_secondary (a card is waiting), crumbs.
+The page is translated (core.language), so <main> says it is in the person's language: identifiers,
+animals, groups, specimen types and rejection reasons stay as recorded, each set apart so that it
+keeps its order right to left.
 {% endcomment %}
-{% block title %}Receipt decisions · {{ accession.number }} · OpenBGA Veterinary LIMS{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading }}{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
-  <li>{% progress done=decided total=cards|length %} decided</li>
-  <li>Accession <a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a></li>
-  <li>Collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time></li>
+  <li>{% progress done=decided total=cards|length translated=True %} {% translate "decided" context "progress" %}</li>
+  <li>{% blocktranslate with url=accession_url number=accession.number %}Accession <a class="vr-id" href="{{ url }}">{{ number }}</a>{% endblocktranslate %}</li>
+  <li>{% blocktranslate with day=accession.collected_on|date:"Y-m-d" %}Collected <time datetime="{{ day }}">{{ day }}</time>{% endblocktranslate %}</li>
 {% endpage_meta %}{% endblock %}
 {% block content %}
-<p class="vr-muted">Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason.</p>
+<p class="vr-muted">{% translate "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason." %}</p>
 <div>
 {% for card in cards %}{% with specimen=card.specimen form=card.form %}
 {% panel id=card.anchor heading_id=card.anchor|add:"-heading" class="mb-3" %}
-  {% fill title %}<span class="vr-id">{{ specimen.display_code }}</span> · {{ specimen.specimen_type.name }}{% endfill %}
-  {% fill actions %}{% include "accessions/_decision.html" with plain=False %}{% endfill %}
-  <div>{{ specimen.subject.label }}{% if not specimen.subject.is_pool %} {% signalment subject=specimen.subject %}{% else %} <span class="vr-muted">{{ specimen.subject.species_name }}</span>{% endif %}</div>
+  {% fill title %}<span class="vr-id">{{ specimen.name }}</span> · <bdi>{{ specimen.specimen_type.name }}</bdi>{% endfill %}
+  {% fill actions %}{% include "accessions/_decision.html" with decision_name=specimen.decision_name plain=False %}{% endfill %}
+  <div>{{ specimen.subject_name }}{% if not specimen.subject.is_pool %} {% signalment subject=specimen.subject translated=True %}{% else %} <bdi class="vr-muted">{{ specimen.subject.species_name }}</bdi>{% endif %}</div>
   <dl class="vr-facts">
-    {% fact label="Containers" value=specimen.containers %}
-    {% fact label="Collection date" %}<time datetime="{{ specimen.collection_date|date:'Y-m-d' }}">{{ specimen.collection_date|date:"Y-m-d" }}</time>{% if not specimen.collected_on %} <span class="vr-muted">(the accession's)</span>{% endif %}{% endfact %}
-    {% fact label="Coolant on arrival" value=specimen.get_coolant_state_display %}
-    {% fact label="Container problems" %}{{ specimen.problems_shown|join:", "|default:"None" }}{% endfact %}
+    {% translate "Containers" as label %}{% fact label=label value=specimen.containers %}
+    {% translate "Collection date" as label %}{% fact label=label %}<time datetime="{{ specimen.collection_date|date:'Y-m-d' }}">{{ specimen.collection_date|date:"Y-m-d" }}</time>{% if not specimen.collected_on %} <span class="vr-muted">{% translate "(the accession's)" context "collection date" %}</span>{% endif %}{% endfact %}
+    {% translate "Coolant on arrival" as label %}{% fact label=label value=specimen.coolant_name %}
+    {% translate ", " as comma %}{% translate "None" context "container problem" as none %}{% translate "Container problems" as label %}{% fact label=label %}{{ specimen.problem_names|join:comma|default:none }}{% endfact %}
   </dl>
   {% if form %}
   {% url 'accessions:specimen-receipt' accession.pk as receipt_url %}
-  {% form_page form=form action=receipt_url|add:"#"|add:card.anchor hook="vr-decision-form" no_required_note=True submit_label="Save and next specimen" secondary=card.secondary %}
+  {% translate "Save and next specimen" as submit_label %}{% form_page form=form action=receipt_url|add:"#"|add:card.anchor hook="vr-decision-form" no_required_note=True submit_label=submit_label secondary=card.secondary %}
     <input type="hidden" name="action" value="decide">
     <input type="hidden" name="specimen" value="{{ specimen.pk }}">
     {{ form.shown }}{{ form.expected_revision }}
     {% field field=form.decision %}
     <fieldset class="vr-form-section" data-vr-decision-section="deviation">
-      <legend>Accepted with a deviation</legend>
+      <legend>{% translate "Accepted with a deviation" context "specimen decision" %}</legend>
       {% field field=form.deviation %}
       {% field field=form.client_consulted %}
       {% field field=form.client_asked %}
       {% field field=form.report_statement %}
     </fieldset>
     <fieldset class="vr-form-section" data-vr-decision-section="rejected">
-      <legend>Rejected</legend>
+      <legend>{% translate "Rejected" context "specimen decision" %}</legend>
       {% field field=form.rejection_reason %}
       {% field field=form.rejection_note %}
     </fieldset>
   {% endform_page %}
   {% elif card.can_correct %}
-  <p><a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct</a></p>
+  <p><a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">{% translate "Correct" context "specimen" %}</a></p>
   {% endif %}
 {% endpanel %}
 {% endwith %}{% empty %}
-{% notice tone="neutral" label="No specimens yet" %}Add each specimen that came with the accession below.{% endnotice %}
+{% translate "No specimens yet" as label %}{% notice tone="neutral" label=label %}{% translate "Add each specimen that came with the accession below." %}{% endnotice %}
 {% endfor %}
 
-{% panel title="Add a specimen" id="add-specimen" heading_id="add-specimen-heading" class="mb-3" %}
+{% translate "Add a specimen" as panel_title %}{% panel title=panel_title id="add-specimen" heading_id="add-specimen-heading" class="mb-3" %}
   {% url 'accessions:specimen-receipt' accession.pk as receipt_url %}
-  {% form_page form=add_form action=receipt_url|add:"#add-specimen" hook="vr-decision-form" submit_label="Record specimen" cancel_url=accession_url secondary=add_secondary %}
-    {% fill actions %}<button class="btn btn-outline-secondary" type="submit" name="then" value="another">Save and add another</button>{% endfill %}
+  {% translate "Record specimen" as submit_label %}{% form_page form=add_form action=receipt_url|add:"#add-specimen" hook="vr-decision-form" submit_label=submit_label cancel_url=accession_url secondary=add_secondary %}
+    {% fill actions %}<button class="btn btn-outline-secondary" type="submit" name="then" value="another">{% translate "Save and add another" %}</button>{% endfill %}
     <input type="hidden" name="action" value="add">
     {{ add_form.shown }}
     <fieldset class="vr-form-section">
-      <legend>Specimen</legend>
+      <legend>{% translate "Specimen" %}</legend>
       {% field field=add_form.subject %}
       {% field field=add_form.specimen_type %}
       {% field field=add_form.containers %}
       <details class="vr-receipt-date"{% if add_form.collected_on.errors or add_form.collected_on.value|stringformat:"s" != accession.collected_on|date:"Y-m-d" %} open{% endif %}>
-        <summary><span>Collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>, the accession's date.</span> <span class="vr-receipt-change">Change</span></summary>
+        <summary><span>{% blocktranslate with day=accession.collected_on|date:"Y-m-d" %}Collected <time datetime="{{ day }}">{{ day }}</time>, the accession's date.{% endblocktranslate %}</span> <span class="vr-receipt-change">{% translate "Change" context "collection date" %}</span></summary>
         {% field field=add_form.collected_on %}
       </details>
     </fieldset>
     <fieldset class="vr-form-section">
-      <legend>On arrival</legend>
+      <legend>{% translate "On arrival" %}</legend>
       {% field field=add_form.coolant_state %}
       {% field field=add_form.container_problems %}
     </fieldset>
     <fieldset class="vr-form-section">
-      <legend>Receipt decision</legend>
+      <legend>{% translate "Receipt decision" %}</legend>
       {% field field=add_form.decision %}
     </fieldset>
     <fieldset class="vr-form-section" data-vr-decision-section="deviation">
-      <legend>Accepted with a deviation</legend>
+      <legend>{% translate "Accepted with a deviation" context "specimen decision" %}</legend>
       {% field field=add_form.deviation %}
       {% field field=add_form.client_consulted %}
       {% field field=add_form.client_asked %}
       {% field field=add_form.report_statement %}
     </fieldset>
     <fieldset class="vr-form-section" data-vr-decision-section="rejected">
-      <legend>Rejected</legend>
+      <legend>{% translate "Rejected" context "specimen decision" %}</legend>
       {% field field=add_form.rejection_reason %}
       {% field field=add_form.rejection_note %}
     </fieldset>

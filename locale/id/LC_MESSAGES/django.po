@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:18-0500\n"
+"POT-Creation-Date: 2026-12-31 23:20-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -126,17 +126,8 @@ msgstr "Aksesi diterima pada %(day)s."
 msgid "%(specimen)s was made from this specimen on %(day)s."
 msgstr "%(specimen)s dibuat dari spesimen ini pada %(day)s."
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first} {second}"
-
 msgid "Choose a specimen type offered on this form."
 msgstr "Pilih jenis spesimen yang ditawarkan pada formulir ini."
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "(tidak dipakai lagi)"
 
 msgctxt "derived specimen"
 msgid "Kind"
@@ -236,6 +227,9 @@ msgstr "Tanggal penerimaan dari"
 msgid "Received to"
 msgstr "Tanggal penerimaan sampai"
 
+msgid "The draw date must match the collection date of the specimen ordered against."
+msgstr "Tanggal pengambilan darah harus sama dengan tanggal pengambilan spesimen yang tesnya dipesan."
+
 msgid "Any priority"
 msgstr "Semua prioritas"
 
@@ -270,6 +264,13 @@ msgstr "Ada tes yang dipesan untuk spesimen ini (%(names)s). Batalkan tes terseb
 msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
 msgstr "Hasil tes pada spesimen ini sudah ditinjau (%(names)s): hasil itu hanya berubah melalui perubahan laporan, sehingga spesimen tidak ditolak dan jenis serta hewan atau kelompoknya tetap seperti semula."
 
+#, python-format
+msgid "Results of %(names)s are reviewed: what they were judged against (the collection day, and the species and any individual breed, sex and age as the accession recorded them) changes only through an amendment. Nothing was saved."
+msgstr "Hasil %(names)s sudah ditinjau: data yang menjadi dasar penilaiannya (hari pengambilan, spesies, serta ras, jenis kelamin, dan umur hewan bila ada, seperti tercatat pada aksesi) hanya berubah melalui perubahan laporan. Tidak ada yang disimpan."
+
+msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
+msgstr "Spesimen ini tetap memakai hewan yang disebut pada pesanan resminya yang dibatalkan. Catat spesimen terpisah untuk hewan lain."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "Aksesi ini memiliki laporan yang sudah dirilis. Catatan pool-nya tidak dapat diubah lagi."
 
@@ -281,6 +282,141 @@ msgstr "Sebuah order pada pool ini sudah memiliki hasil. Anggotanya tidak dapat 
 
 msgid "This page is out of date. Reload it, check your choices and save again."
 msgstr "Halaman ini sudah tidak mutakhir. Muat ulang, periksa semua pilihan Anda, lalu simpan lagi."
+
+msgid "Choose a specimen type from the list."
+msgstr "Pilih jenis spesimen dari daftar."
+
+msgid "Choose a reason from the list."
+msgstr "Pilih alasan dari daftar."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+msgid "Animal"
+msgstr "Hewan"
+
+msgid "Choose the animal"
+msgstr "Pilih hewan"
+
+msgid "One of the accession's animals."
+msgstr "Salah satu hewan pada aksesi ini."
+
+msgid "Containers"
+msgstr "Wadah"
+
+msgid "How many tubes, cups, jars or bags it came in."
+msgstr "Jumlah tabung, cawan, stoples, atau kantong saat tiba."
+
+msgid "Collection date"
+msgstr "Tanggal pengambilan"
+
+msgid "Shows the accession's collection date. Change it only when this specimen was collected on another day."
+msgstr "Menampilkan tanggal pengambilan aksesi. Ubah hanya jika spesimen ini diambil pada hari lain."
+
+msgid "Coolant on arrival"
+msgstr "Pendingin saat tiba"
+
+msgid "Choose what was found"
+msgstr "Pilih kondisi yang ditemukan"
+
+msgid "The coolant as it was found when the package was opened."
+msgstr "Kondisi pendingin saat paket dibuka."
+
+msgid "Container problems"
+msgstr "Masalah wadah"
+
+msgid "Leave all clear when the containers arrived intact and labelled."
+msgstr "Jangan centang apa pun jika wadah tiba utuh dan berlabel."
+
+msgid "Decision"
+msgstr "Keputusan"
+
+msgid "A specimen not decided yet, or rejected, takes no tests."
+msgstr "Spesimen yang belum diputuskan, atau ditolak, tidak dapat diuji."
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "Penyimpangan"
+
+msgid "How it departs from what the laboratory specifies, for example haemolysed or warm on arrival."
+msgstr "Bagaimana spesimen menyimpang dari ketentuan laboratorium, misalnya hemolisis atau hangat saat tiba."
+
+msgid "Client consulted"
+msgstr "Klien dimintai pendapat"
+
+msgid "Client asked for testing to go ahead"
+msgstr "Klien meminta pengujian dilanjutkan"
+
+msgid "Tick when the client, consulted, asked the laboratory to test it all the same."
+msgstr "Centang jika klien, setelah dimintai pendapat, tetap meminta laboratorium mengujinya."
+
+msgid "Statement for the report"
+msgstr "Pernyataan untuk laporan"
+
+msgid "Printed on the report: which results the deviation may affect."
+msgstr "Dicetak pada laporan: hasil mana yang mungkin terpengaruh oleh penyimpangan."
+
+msgid "Reason for rejecting"
+msgstr "Alasan penolakan"
+
+msgid "Choose a reason"
+msgstr "Pilih alasan"
+
+msgid "From the laboratory's list of rejection reasons."
+msgstr "Dari daftar alasan penolakan laboratorium."
+
+msgid "Note on the rejection"
+msgstr "Catatan penolakan"
+
+msgid "What was found, and what the client was told."
+msgstr "Apa yang ditemukan, dan apa yang disampaikan kepada klien."
+
+msgid "Specimen"
+msgstr "Spesimen"
+
+msgid "On arrival"
+msgstr "Saat tiba"
+
+msgid "Receipt decision"
+msgstr "Keputusan penerimaan"
+
+msgctxt "specimen"
+msgid "Pool"
+msgstr "Pool"
+
+msgid "The external pool identifier stays fixed."
+msgstr "Pengenal eksternal pool tidak berubah."
+
+msgid "Animal or group"
+msgstr "Hewan atau kelompok"
+
+msgid "Choose the animal or group"
+msgstr "Pilih hewan atau kelompok"
+
+msgid "One animal or group on this accession."
+msgstr "Satu hewan atau kelompok pada aksesi ini."
+
+msgid "Enter the date again. The accession collection date you saw before sign-in could not be confirmed."
+msgstr "Masukkan lagi tanggalnya. Tanggal pengambilan aksesi yang Anda lihat sebelum masuk tidak dapat dipastikan."
+
+msgid "Choose again. The original wording could not be confirmed after sign-in."
+msgstr "Pilih lagi. Teks aslinya tidak dapat dipastikan setelah masuk."
+
+msgid "One fewer container"
+msgstr "Kurangi satu wadah"
+
+msgid "One more container"
+msgstr "Tambah satu wadah"
 
 msgid "Yes"
 msgstr "Ya"
@@ -294,9 +430,6 @@ msgstr "Semua keputusan"
 msgid "May take tests"
 msgstr "Dapat diuji"
 
-msgid "Decision"
-msgstr "Keputusan"
-
 msgid "May take tests: accepted, or accepted with a deviation."
 msgstr "Dapat diuji: diterima, atau diterima dengan penyimpangan."
 
@@ -306,14 +439,8 @@ msgstr "Aksesi"
 msgid "Consulted or not"
 msgstr "Sudah atau belum dimintai pendapat"
 
-msgid "Client consulted"
-msgstr "Klien dimintai pendapat"
-
 msgid "Any reason"
 msgstr "Semua alasan"
-
-msgid "Reason for rejecting"
-msgstr "Alasan penolakan"
 
 msgid "Decided from"
 msgstr "Diputuskan dari tanggal"
@@ -327,11 +454,44 @@ msgstr "Spesimen, aksesi, hewan, kelompok, atau pool"
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "Jangan mengulang nama atau data kontak seseorang di sini; teks ini disimpan dalam riwayat catatan."
 
-msgid "This specimen is already decided. Correct it with a reason instead."
-msgstr "Keputusan untuk spesimen ini sudah dibuat. Koreksi spesimen dengan menyebutkan alasannya."
-
 msgid "Corrections recorded with their reason."
 msgstr "Koreksi dicatat beserta alasannya."
+
+#, python-brace-format
+msgid "Add specimen to {accession}"
+msgstr "Tambah spesimen ke aksesi {accession}"
+
+#, python-brace-format
+msgid "Decide {specimen}"
+msgstr "Putuskan spesimen {specimen}"
+
+#, python-brace-format
+msgid "Correct {specimen}"
+msgstr "Koreksi spesimen {specimen}"
+
+#, python-brace-format
+msgid "Receipt decisions for {accession}"
+msgstr "Keputusan penerimaan untuk aksesi {accession}"
+
+msgid "Record specimen"
+msgstr "Catat spesimen"
+
+msgid "Add specimen"
+msgstr "Tambah spesimen"
+
+msgid "Record decision"
+msgstr "Catat keputusan"
+
+msgctxt "specimen"
+msgid "Decide"
+msgstr "Putuskan"
+
+msgctxt "specimen"
+msgid "Correct"
+msgstr "Koreksi"
+
+msgid "Receipt decisions"
+msgstr "Keputusan penerimaan"
 
 msgid "No coolant (ambient)"
 msgstr "Tanpa pendingin (suhu lingkungan)"
@@ -388,37 +548,9 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "Ekstrak asam nukleat"
 
-msgid "Animal"
-msgstr "Hewan"
-
 msgctxt "animal group"
 msgid "Group"
 msgstr "Kelompok"
-
-msgid "Containers"
-msgstr "Wadah"
-
-msgid "Collection date"
-msgstr "Tanggal pengambilan"
-
-msgid "Coolant on arrival"
-msgstr "Pendingin saat tiba"
-
-msgid "Container problems"
-msgstr "Masalah wadah"
-
-msgctxt "specimen"
-msgid "Deviation"
-msgstr "Penyimpangan"
-
-msgid "Client asked for testing to go ahead"
-msgstr "Klien meminta pengujian dilanjutkan"
-
-msgid "Statement for the report"
-msgstr "Pernyataan untuk laporan"
-
-msgid "Note on the rejection"
-msgstr "Catatan penolakan"
 
 msgid "Derived specimen recorded"
 msgstr "Spesimen turunan dicatat"
@@ -442,6 +574,10 @@ msgid "Specimen corrected"
 msgstr "Spesimen dikoreksi"
 
 #, python-brace-format
+msgid "Specimen {specimen} recorded: {decision}."
+msgstr "Spesimen {specimen} dicatat: {decision}."
+
+#, python-brace-format
 msgid "Derived specimen {specimen} recorded."
 msgstr "Spesimen turunan {specimen} dicatat."
 
@@ -458,6 +594,10 @@ msgctxt "specimen decision"
 msgid "{specimen}: {decision}."
 msgstr "{specimen}: {decision}."
 
+#, python-format
+msgid "Pool %(number)s"
+msgstr "Pool %(number)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -470,9 +610,6 @@ msgstr "{time} oleh {person}"
 
 msgid ", "
 msgstr ", "
-
-msgid "Animal or group"
-msgstr "Hewan atau kelompok"
 
 #, python-brace-format
 msgid "Membership {number} · {count} member specimen."
@@ -492,6 +629,12 @@ msgstr "Aksesi ini dibatalkan. Aksesi ini tidak menerima spesimen baru, dan spes
 msgid "Change at least one detail before saving."
 msgstr "Ubah setidaknya satu data sebelum menyimpan."
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "Keputusan untuk spesimen ini sudah dibuat. Koreksi spesimen dengan menyebutkan alasannya."
+
+msgid "Choose an animal or group on this accession."
+msgstr "Pilih hewan atau kelompok pada aksesi ini."
+
 msgid "Choose an active specimen type."
 msgstr "Pilih jenis spesimen yang aktif."
 
@@ -499,8 +642,35 @@ msgstr "Pilih jenis spesimen yang aktif."
 msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
 msgstr "Jenis spesimen ini sekarang bernama %(name)s. Periksa pilihannya dan simpan lagi; tidak ada yang disimpan."
 
+msgid "Choose an active rejection reason."
+msgstr "Pilih alasan penolakan yang aktif."
+
+#, python-format
+msgid "This rejection reason now reads: %(label)s. Check the choice and save again; nothing was saved."
+msgstr "Alasan penolakan ini sekarang berbunyi: %(label)s. Periksa pilihannya dan simpan lagi; tidak ada yang disimpan."
+
 msgid "This day has not come yet."
 msgstr "Tanggal ini belum tiba."
+
+msgid "The collection date cannot follow the day the accession was received."
+msgstr "Tanggal pengambilan tidak boleh setelah hari aksesi diterima."
+
+#, python-format
+msgid "The accession's collection date is now %(day)s. Check this specimen's collection date and save again; nothing was saved."
+msgstr "Tanggal pengambilan aksesi sekarang %(day)s. Periksa tanggal pengambilan spesimen ini dan simpan lagi; tidak ada yang disimpan."
+
+#, python-format
+msgid "%(animal)s was born on %(day)s, after this collection date."
+msgstr "%(animal)s lahir pada %(day)s, setelah tanggal pengambilan ini."
+
+msgid "Required for this decision."
+msgstr "Wajib diisi untuk keputusan ini."
+
+msgid "Record that the client was consulted when they asked."
+msgstr "Jika klien memintanya, catat juga bahwa klien dimintai pendapat."
+
+msgid "Other specimens were made from this one. It cannot be rejected or moved to another animal or group."
+msgstr "Spesimen lain sudah dibuat dari spesimen ini. Spesimen ini tidak dapat ditolak atau dipindahkan ke hewan atau kelompok lain."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "Perubahan lain pada data ini sedang disimpan pada saat yang sama. Tidak ada yang disimpan; isian Anda dipertahankan. Simpan lagi."
@@ -641,10 +811,6 @@ msgid "Purpose"
 msgstr "Tujuan"
 
 #, python-format
-msgid "Pool %(number)s"
-msgstr "Pool %(number)s"
-
-#, python-format
 msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 msgstr "Spesimen turunan <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 
@@ -658,9 +824,6 @@ msgstr "Data spesimen saat ini"
 msgid "Specimen identifier"
 msgstr "Pengenal spesimen"
 
-msgid "Receipt decision"
-msgstr "Keputusan penerimaan"
-
 #, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "Aksesi <span class=\"vr-id\">%(number)s</span>"
@@ -671,18 +834,12 @@ msgstr "Cetak label"
 msgid "Correct specimen"
 msgstr "Koreksi spesimen"
 
-msgid "Record decision"
-msgstr "Catat keputusan"
-
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
 msgstr "Spesimen ini tidak dapat diuji. Laporan mencantumkannya beserta alasannya: <bdi>%(reason)s</bdi>."
 
 msgid "This specimen takes no tests until it is accepted."
 msgstr "Spesimen ini tidak dapat diuji sebelum diterima."
-
-msgid "Specimen"
-msgstr "Spesimen"
 
 msgid "External pool identifier"
 msgstr "Pengenal eksternal pool"
@@ -711,9 +868,6 @@ msgstr "Daftar anggota %(number)s (saat ini)"
 msgid "Membership %(number)s"
 msgstr "Daftar anggota %(number)s"
 
-msgid "On arrival"
-msgstr "Saat tiba"
-
 msgctxt "container problem"
 msgid "None"
 msgstr "Tidak ada"
@@ -721,10 +875,6 @@ msgstr "Tidak ada"
 msgctxt "column"
 msgid "Decided"
 msgstr "Diputuskan"
-
-msgctxt "rejection reason"
-msgid "(retired)"
-msgstr "(tidak dipakai lagi)"
 
 msgid "History"
 msgstr "Riwayat"
@@ -734,6 +884,20 @@ msgstr "Tidak ada perubahan yang dicatat"
 
 msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
 msgstr "Pencatatan spesimen, keputusan, dan koreksinya tercantum di sini beserta alasannya."
+
+#, python-format
+msgid "<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> of accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "Spesimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> dari aksesi <span class=\"vr-id\">%(number)s</span>, diambil <time datetime=\"%(collected)s\">%(collected)s</time>, diterima <time datetime=\"%(received_at)s\">%(received)s</time>."
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "Aksesi <span class=\"vr-id\">%(number)s</span>, diambil <time datetime=\"%(collected)s\">%(collected)s</time>, diterima <time datetime=\"%(received_at)s\">%(received)s</time>."
+
+msgid "The specimen takes the accession's number and its place on it; the identifier is never given again."
+msgstr "Spesimen memakai nomor aksesi dan urutannya di dalamnya; pengenal itu tidak pernah diberikan lagi."
+
+msgid "Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one."
+msgstr "Isi bagian penyimpangan hanya untuk spesimen yang diterima dengan penyimpangan, dan bagian penolakan hanya untuk spesimen yang ditolak."
 
 msgid "Filter specimens"
 msgstr "Filter spesimen"
@@ -759,6 +923,49 @@ msgstr "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgid "Client not consulted"
 msgstr "Klien belum dimintai pendapat"
+
+msgctxt "progress"
+msgid "decided"
+msgstr "sudah diputuskan"
+
+#, python-format
+msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+msgstr "Aksesi <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Dikumpulkan <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
+msgstr "Putuskan setiap spesimen saat dikeluarkan dari kotak. Spesimen yang belum diputuskan, atau ditolak, tidak dapat diuji. Pendingin dan masalah wadah dicatat saat spesimen ditambahkan; spesimen yang sudah dicatat diubah melalui “Koreksi” dengan alasan."
+
+msgid "Save and next specimen"
+msgstr "Simpan dan lanjut ke spesimen berikutnya"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "Diterima dengan penyimpangan"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "Ditolak"
+
+msgid "Add each specimen that came with the accession below."
+msgstr "Tambahkan di bawah setiap spesimen yang datang bersama aksesi ini."
+
+msgid "Add a specimen"
+msgstr "Tambah spesimen"
+
+msgid "Save and add another"
+msgstr "Simpan dan tambah lagi"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>, the accession's date."
+msgstr "Diambil <time datetime=\"%(day)s\">%(day)s</time>, tanggal aksesi."
+
+msgctxt "collection date"
+msgid "Change"
+msgstr "Ubah"
 
 msgid "Filter the worklist"
 msgstr "Filter daftar kerja"
@@ -859,14 +1066,6 @@ msgstr "Belum diputuskan"
 msgctxt "specimen decision"
 msgid "Accepted"
 msgstr "Diterima"
-
-msgctxt "specimen decision"
-msgid "Accepted with a deviation"
-msgstr "Diterima dengan penyimpangan"
-
-msgctxt "specimen decision"
-msgid "Rejected"
-msgstr "Ditolak"
 
 msgctxt "order status"
 msgid "Ordered"
@@ -6059,10 +6258,6 @@ msgstr "Diterima <time datetime=\"%(iso)s\">%(day)s</time>"
 
 msgid "No submitting site"
 msgstr "Tanpa lokasi pengirim"
-
-#, python-format
-msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "Dikumpulkan <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "No eligible released values."
 msgstr "Tidak ada nilai yang dirilis yang memenuhi syarat."

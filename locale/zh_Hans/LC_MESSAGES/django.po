@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:18-0500\n"
+"POT-Creation-Date: 2026-12-31 23:20-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -126,17 +126,8 @@ msgstr "此样本登记的接收日期为 %(day)s。"
 msgid "%(specimen)s was made from this specimen on %(day)s."
 msgstr "%(specimen)s 由此样本制备，日期为 %(day)s。"
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first}{second}"
-
 msgid "Choose a specimen type offered on this form."
 msgstr "请选择此表单中提供的样本类型。"
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "（已停用）"
 
 msgctxt "derived specimen"
 msgid "Kind"
@@ -236,6 +227,9 @@ msgstr "接收日期从"
 msgid "Received to"
 msgstr "接收日期至"
 
+msgid "The draw date must match the collection date of the specimen ordered against."
+msgstr "采血日期必须与所开检测项目对应样本的采集日期一致。"
+
 msgid "Any priority"
 msgstr "任意优先级"
 
@@ -270,6 +264,13 @@ msgstr "此样本已开具检测项目（%(names)s）。在拒收样本或更改
 msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
 msgstr "此样本的检测结果已审核（%(names)s）：只能通过报告修订更改，因此不能拒收该样本，其类型以及动物或畜群保持不变。"
 
+#, python-format
+msgid "Results of %(names)s are reviewed: what they were judged against (the collection day, and the species and any individual breed, sex and age as the accession recorded them) changes only through an amendment. Nothing was saved."
+msgstr "%(names)s 的结果已审核：判断结果所依据的信息（采集日期、物种，以及样本登记中记录的个体品种、性别和年龄）只能通过报告修订更改。未保存任何内容。"
+
+msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
+msgstr "此样本须保留其已取消的官方检测申请上所列的动物。请为其他动物另行记录样本。"
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "此样本登记已有发布的报告。其混合样本记录不能再更改。"
 
@@ -281,6 +282,141 @@ msgstr "此混合样本的一个检测单已有结果。其组成不能再更改
 
 msgid "This page is out of date. Reload it, check your choices and save again."
 msgstr "此页面已过期。请重新加载，核对您的各项选择，然后重新保存。"
+
+msgid "Choose a specimen type from the list."
+msgstr "请从列表中选择样本类型。"
+
+msgid "Choose a reason from the list."
+msgstr "请从列表中选择原因。"
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first}{second}"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "（已停用）"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "（已停用）"
+
+msgid "Animal"
+msgstr "动物"
+
+msgid "Choose the animal"
+msgstr "选择动物"
+
+msgid "One of the accession's animals."
+msgstr "此样本登记中的一只动物。"
+
+msgid "Containers"
+msgstr "容器数"
+
+msgid "How many tubes, cups, jars or bags it came in."
+msgstr "样本送达时所用试管、杯、瓶或袋的数量。"
+
+msgid "Collection date"
+msgstr "采集日期"
+
+msgid "Shows the accession's collection date. Change it only when this specimen was collected on another day."
+msgstr "显示样本登记的采集日期。仅当此样本在其他日期采集时才更改。"
+
+msgid "Coolant on arrival"
+msgstr "到达时的冷却剂"
+
+msgid "Choose what was found"
+msgstr "选择所见情况"
+
+msgid "The coolant as it was found when the package was opened."
+msgstr "打开包裹时冷却剂的状态。"
+
+msgid "Container problems"
+msgstr "容器问题"
+
+msgid "Leave all clear when the containers arrived intact and labelled."
+msgstr "如果容器完好且标签齐全，请全部不选。"
+
+msgid "Decision"
+msgstr "决定"
+
+msgid "A specimen not decided yet, or rejected, takes no tests."
+msgstr "尚未决定或已拒收的样本不能进行检测。"
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "偏差"
+
+msgid "How it departs from what the laboratory specifies, for example haemolysed or warm on arrival."
+msgstr "样本与实验室规定不符之处，例如到达时溶血或温度偏高。"
+
+msgid "Client consulted"
+msgstr "已咨询客户"
+
+msgid "Client asked for testing to go ahead"
+msgstr "客户要求继续检测"
+
+msgid "Tick when the client, consulted, asked the laboratory to test it all the same."
+msgstr "如果客户在咨询后仍要求实验室检测，请勾选。"
+
+msgid "Statement for the report"
+msgstr "报告中的说明"
+
+msgid "Printed on the report: which results the deviation may affect."
+msgstr "打印在报告上：偏差可能影响哪些结果。"
+
+msgid "Reason for rejecting"
+msgstr "拒收原因"
+
+msgid "Choose a reason"
+msgstr "选择原因"
+
+msgid "From the laboratory's list of rejection reasons."
+msgstr "来自实验室的拒收原因列表。"
+
+msgid "Note on the rejection"
+msgstr "拒收备注"
+
+msgid "What was found, and what the client was told."
+msgstr "发现的情况以及告知客户的内容。"
+
+msgid "Specimen"
+msgstr "样本"
+
+msgid "On arrival"
+msgstr "到达时"
+
+msgid "Receipt decision"
+msgstr "接收决定"
+
+msgctxt "specimen"
+msgid "Pool"
+msgstr "混合样本"
+
+msgid "The external pool identifier stays fixed."
+msgstr "混合样本的外部标识符保持不变。"
+
+msgid "Animal or group"
+msgstr "动物或畜群"
+
+msgid "Choose the animal or group"
+msgstr "选择动物或畜群"
+
+msgid "One animal or group on this accession."
+msgstr "此样本登记中的一只动物或一个畜群。"
+
+msgid "Enter the date again. The accession collection date you saw before sign-in could not be confirmed."
+msgstr "请重新输入日期。无法确认您登录前看到的样本登记采集日期。"
+
+msgid "Choose again. The original wording could not be confirmed after sign-in."
+msgstr "请重新选择。登录后无法确认原来的文字。"
+
+msgid "One fewer container"
+msgstr "减少一个容器"
+
+msgid "One more container"
+msgstr "增加一个容器"
 
 msgid "Yes"
 msgstr "是"
@@ -294,9 +430,6 @@ msgstr "任意决定"
 msgid "May take tests"
 msgstr "可进行检测"
 
-msgid "Decision"
-msgstr "决定"
-
 msgid "May take tests: accepted, or accepted with a deviation."
 msgstr "可进行检测：接受，或在有偏差的情况下接受。"
 
@@ -306,14 +439,8 @@ msgstr "样本登记"
 msgid "Consulted or not"
 msgstr "已咨询或未咨询"
 
-msgid "Client consulted"
-msgstr "已咨询客户"
-
 msgid "Any reason"
 msgstr "任意原因"
-
-msgid "Reason for rejecting"
-msgstr "拒收原因"
 
 msgid "Decided from"
 msgstr "决定日期从"
@@ -327,11 +454,44 @@ msgstr "样本、样本登记、动物、群组或混合样本"
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "请勿在此重复个人姓名或联系方式；此内容会保留在该记录的历史记录中。"
 
-msgid "This specimen is already decided. Correct it with a reason instead."
-msgstr "此样本已有决定。请改为填写原因进行更正。"
-
 msgid "Corrections recorded with their reason."
 msgstr "已记录更正及其原因。"
+
+#, python-brace-format
+msgid "Add specimen to {accession}"
+msgstr "向样本登记 {accession} 添加样本"
+
+#, python-brace-format
+msgid "Decide {specimen}"
+msgstr "对样本 {specimen} 作出决定"
+
+#, python-brace-format
+msgid "Correct {specimen}"
+msgstr "更正样本 {specimen}"
+
+#, python-brace-format
+msgid "Receipt decisions for {accession}"
+msgstr "样本登记 {accession} 的接收决定"
+
+msgid "Record specimen"
+msgstr "记录样本"
+
+msgid "Add specimen"
+msgstr "添加样本"
+
+msgid "Record decision"
+msgstr "记录决定"
+
+msgctxt "specimen"
+msgid "Decide"
+msgstr "作出决定"
+
+msgctxt "specimen"
+msgid "Correct"
+msgstr "更正"
+
+msgid "Receipt decisions"
+msgstr "接收决定"
 
 msgid "No coolant (ambient)"
 msgstr "无冷却剂（环境温度）"
@@ -388,37 +548,9 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "核酸提取物"
 
-msgid "Animal"
-msgstr "动物"
-
 msgctxt "animal group"
 msgid "Group"
 msgstr "畜群"
-
-msgid "Containers"
-msgstr "容器数"
-
-msgid "Collection date"
-msgstr "采集日期"
-
-msgid "Coolant on arrival"
-msgstr "到达时的冷却剂"
-
-msgid "Container problems"
-msgstr "容器问题"
-
-msgctxt "specimen"
-msgid "Deviation"
-msgstr "偏差"
-
-msgid "Client asked for testing to go ahead"
-msgstr "客户要求继续检测"
-
-msgid "Statement for the report"
-msgstr "报告中的说明"
-
-msgid "Note on the rejection"
-msgstr "拒收备注"
 
 msgid "Derived specimen recorded"
 msgstr "已记录衍生样本"
@@ -442,6 +574,10 @@ msgid "Specimen corrected"
 msgstr "已更正样本"
 
 #, python-brace-format
+msgid "Specimen {specimen} recorded: {decision}."
+msgstr "已记录样本 {specimen}：{decision}。"
+
+#, python-brace-format
 msgid "Derived specimen {specimen} recorded."
 msgstr "已记录衍生样本 {specimen}。"
 
@@ -458,6 +594,10 @@ msgctxt "specimen decision"
 msgid "{specimen}: {decision}."
 msgstr "{specimen}：{decision}。"
 
+#, python-format
+msgid "Pool %(number)s"
+msgstr "混合样本 %(number)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -470,9 +610,6 @@ msgstr "{time}，{person}"
 
 msgid ", "
 msgstr "、"
-
-msgid "Animal or group"
-msgstr "动物或畜群"
 
 #, python-brace-format
 msgid "Membership {number} · {count} member specimen."
@@ -492,6 +629,12 @@ msgstr "此样本登记已取消。不能再添加新样本，原有样本保持
 msgid "Change at least one detail before saving."
 msgstr "请至少更改一项信息后再保存。"
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "此样本已有决定。请改为填写原因进行更正。"
+
+msgid "Choose an animal or group on this accession."
+msgstr "请选择此样本登记中的动物或畜群。"
+
 msgid "Choose an active specimen type."
 msgstr "请选择启用的样本类型。"
 
@@ -499,8 +642,35 @@ msgstr "请选择启用的样本类型。"
 msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
 msgstr "此样本类型现在的名称为 %(name)s。请核对选择并重新保存；未保存任何内容。"
 
+msgid "Choose an active rejection reason."
+msgstr "请选择启用的拒收原因。"
+
+#, python-format
+msgid "This rejection reason now reads: %(label)s. Check the choice and save again; nothing was saved."
+msgstr "此拒收原因现在的文字为：%(label)s。请核对选择并重新保存；未保存任何内容。"
+
 msgid "This day has not come yet."
 msgstr "该日期尚未到来。"
+
+msgid "The collection date cannot follow the day the accession was received."
+msgstr "采集日期不能晚于样本登记的接收日期。"
+
+#, python-format
+msgid "The accession's collection date is now %(day)s. Check this specimen's collection date and save again; nothing was saved."
+msgstr "样本登记的采集日期现在为 %(day)s。请核对此样本的采集日期并重新保存；未保存任何内容。"
+
+#, python-format
+msgid "%(animal)s was born on %(day)s, after this collection date."
+msgstr "%(animal)s 出生于 %(day)s，晚于此采集日期。"
+
+msgid "Required for this decision."
+msgstr "此决定必须填写此项。"
+
+msgid "Record that the client was consulted when they asked."
+msgstr "如果客户提出了要求，请同时记录已咨询客户。"
+
+msgid "Other specimens were made from this one. It cannot be rejected or moved to another animal or group."
+msgstr "已由此样本制备了其他样本。不能拒收此样本，也不能将其改到其他动物或畜群。"
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "同一时刻正在保存对这些记录的另一项更改。未保存任何内容；您输入的内容已保留。请重新保存。"
@@ -641,10 +811,6 @@ msgid "Purpose"
 msgstr "目的"
 
 #, python-format
-msgid "Pool %(number)s"
-msgstr "混合样本 %(number)s"
-
-#, python-format
 msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 msgstr "衍生样本 <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>。"
 
@@ -658,9 +824,6 @@ msgstr "样本的当前信息"
 msgid "Specimen identifier"
 msgstr "样本标识符"
 
-msgid "Receipt decision"
-msgstr "接收决定"
-
 #, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "样本登记 <span class=\"vr-id\">%(number)s</span>"
@@ -671,18 +834,12 @@ msgstr "打印标签"
 msgid "Correct specimen"
 msgstr "更正样本"
 
-msgid "Record decision"
-msgstr "记录决定"
-
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
 msgstr "此样本不能进行检测。报告会列出此样本及原因：<bdi>%(reason)s</bdi>。"
 
 msgid "This specimen takes no tests until it is accepted."
 msgstr "此样本在被接受之前不能进行检测。"
-
-msgid "Specimen"
-msgstr "样本"
 
 msgid "External pool identifier"
 msgstr "混合样本的外部标识符"
@@ -711,9 +868,6 @@ msgstr "组成 %(number)s（当前）"
 msgid "Membership %(number)s"
 msgstr "组成 %(number)s"
 
-msgid "On arrival"
-msgstr "到达时"
-
 msgctxt "container problem"
 msgid "None"
 msgstr "无"
@@ -721,10 +875,6 @@ msgstr "无"
 msgctxt "column"
 msgid "Decided"
 msgstr "决定时间"
-
-msgctxt "rejection reason"
-msgid "(retired)"
-msgstr "（已停用）"
 
 msgid "History"
 msgstr "历史记录"
@@ -734,6 +884,20 @@ msgstr "无更改记录"
 
 msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
 msgstr "样本的记录、决定和更正及其原因列于此处。"
+
+#, python-format
+msgid "<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> of accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "样本登记 <span class=\"vr-id\">%(number)s</span> 的样本 <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>，采集于 <time datetime=\"%(collected)s\">%(collected)s</time>，接收于 <time datetime=\"%(received_at)s\">%(received)s</time>。"
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "样本登记 <span class=\"vr-id\">%(number)s</span>，采集于 <time datetime=\"%(collected)s\">%(collected)s</time>，接收于 <time datetime=\"%(received_at)s\">%(received)s</time>。"
+
+msgid "The specimen takes the accession's number and its place on it; the identifier is never given again."
+msgstr "样本使用样本登记的编号及其在其中的序号；该标识符不会再次使用。"
+
+msgid "Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one."
+msgstr "仅对在有偏差的情况下接受的样本填写偏差部分，仅对拒收的样本填写拒收部分。"
 
 msgid "Filter specimens"
 msgstr "筛选样本"
@@ -759,6 +923,49 @@ msgstr "混合样本 <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgid "Client not consulted"
 msgstr "未咨询客户"
+
+msgctxt "progress"
+msgid "decided"
+msgstr "已决定"
+
+#, python-format
+msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+msgstr "样本登记 <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "采集于 <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
+msgstr "从箱中取出每份样本时作出决定。尚未决定或已拒收的样本不能进行检测。冷却剂和容器问题在添加样本时记录；已记录的样本通过“更正”并填写原因来更改。"
+
+msgid "Save and next specimen"
+msgstr "保存并转到下一份样本"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "在有偏差的情况下接受"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "拒收"
+
+msgid "Add each specimen that came with the accession below."
+msgstr "请在下方添加随此样本登记送达的每份样本。"
+
+msgid "Add a specimen"
+msgstr "添加样本"
+
+msgid "Save and add another"
+msgstr "保存并继续添加"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>, the accession's date."
+msgstr "采集于 <time datetime=\"%(day)s\">%(day)s</time>，即样本登记的日期。"
+
+msgctxt "collection date"
+msgid "Change"
+msgstr "更改"
 
 msgid "Filter the worklist"
 msgstr "筛选工作清单"
@@ -859,14 +1066,6 @@ msgstr "尚未决定"
 msgctxt "specimen decision"
 msgid "Accepted"
 msgstr "接受"
-
-msgctxt "specimen decision"
-msgid "Accepted with a deviation"
-msgstr "在有偏差的情况下接受"
-
-msgctxt "specimen decision"
-msgid "Rejected"
-msgstr "拒收"
 
 msgctxt "order status"
 msgid "Ordered"
@@ -6059,10 +6258,6 @@ msgstr "接收于 <time datetime=\"%(iso)s\">%(day)s</time>"
 
 msgid "No submitting site"
 msgstr "无送检地点"
-
-#, python-format
-msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "采集于 <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "No eligible released values."
 msgstr "没有符合条件的已发布值。"

@@ -425,8 +425,8 @@ def test_the_specimens_list_in_arabic(page: Page, demo, view):
 
 
 def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
-    """Client services decides a waiting specimen from its page in Arabic, in the form, which is in
-    English, and records a block made from it and corrects its kind in forms that are in Arabic.
+    """Client services decides a waiting specimen from its page in Arabic and corrects it, records a
+    block made from it and corrects its kind, in forms that are in Arabic and say what they refuse.
     Each time the page says so in Arabic and follows in its facts, lineage and history, with every
     record as entered and in order, on a phone too. On a narrow phone the page fits in Spanish."""
     from accessions.days import laboratory_date, laboratory_today
@@ -462,7 +462,7 @@ def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
     def in_form(title, *named):
         """The form's dialog is in Arabic, fits the screen and keeps records in order."""
         expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
-        expect(dialog.locator("#vr-form-title")).to_have_text(title)
+        expect(dialog.locator("#vr-form-title")).to_contain_text(title)
         expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         for specimen in named:
@@ -477,9 +477,15 @@ def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
     follow(waiting, 1, "سُجّلت العينة")
     expect(main.get_by_text("لا تُجرى فحوص على هذه العينة قبل قبولها.")).to_be_visible()
     main.get_by_role("link", name="تسجيل القرار", exact=True).click()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
-    dialog.get_by_label("Accepted", exact=True).check()
-    dialog.get_by_role("button", name="Record decision", exact=True).click()
+    in_form(f"اتخاذ القرار بشأن العينة {waiting.code}", waiting)
+    dialog.get_by_label("مقبولة مع انحراف", exact=True).check()
+    record = dialog.get_by_role("button", name="تسجيل القرار", exact=True)
+    record.click()
+    refused = dialog.get_by_role("listitem").filter(has_text="مطلوب لهذا القرار.")
+    expect(refused).to_have_count(2)
+    in_form(f"اتخاذ القرار بشأن العينة {waiting.code}", waiting)
+    dialog.get_by_label("مقبولة", exact=True).check()
+    record.click()
     follow(waiting, 2, "سُجّل القرار")
     expect(notices).to_contain_text(re.compile(rf"{re.escape(waiting.code)} \(تجريبية\): مقبولة"))
     expect(main.locator(".vr-page-meta .vr-status")).to_have_text("مقبولة")
@@ -514,6 +520,13 @@ def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
     lineage = main.locator("section", has=page.locator("#lineage-heading"))
     lineage.get_by_role("link", name=re.compile(re.escape(waiting.code))).click()
     follow(waiting, 2, "سُجّل القرار")
+    main.get_by_role("link", name="تصحيح العينة", exact=True).click()
+    in_form(f"تصحيح العينة {waiting.code}", waiting)
+    field(dialog, "الأوعية").fill("3")
+    field(dialog, "سبب التصحيح").fill("Recounted the tubes.")
+    dialog.get_by_role("button", name="حفظ التصحيحات", exact=True).click()
+    follow(waiting, 3, "صُحّحت العينة")
+    expect(history.first).to_contain_text("Recounted the tubes.")
     expect(lineage.get_by_role("link", name=re.compile(re.escape(made.code)))).to_be_visible()
 
     if view.phone:
@@ -526,6 +539,77 @@ def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
             page.goto(f"/accessions/specimens/{specimen.pk}/")
             expect(main).to_have_attribute("lang", "es")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert page.console_errors == []
+
+
+def test_receipt_decisions_at_the_bench_in_arabic(page: Page, demo, view):
+    """A Technologist decides a waiting specimen and adds another at the bench in Arabic: the cards,
+    the buttons and what the page confirms are in Arabic and every record keeps its order. On a
+    narrow phone the long words of its French buttons stay on their cards."""
+    from accessions.models import Specimen
+
+    waiting = Specimen.objects.filter(decision="pending", is_demonstration=True).first()
+    accession = waiting.accession
+    sign_in(page, "demo_technologist", demo.password)
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    url = f"/accessions/{accession.pk}/specimens/receipt/"
+    page.goto(url)
+    main, messages = page.locator("#main"), page.locator("#main .vr-messages")
+
+    def reads_right():
+        expect(main).to_have_attribute("lang", "ar")
+        expect(main.get_by_role("heading", level=1)).to_contain_text(accession.number)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in main.locator(".vr-id-text, .vr-id, time").all():
+            if not record.is_visible() or re.search("[\u0600-\u06ff]", record.inner_text()):
+                continue
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    reads_right()
+    card = page.locator(f"#specimen-{waiting.pk}")
+    card.get_by_label("مقبولة مع انحراف", exact=True).check()
+    expect(card.locator('[data-vr-decision-section="deviation"]')).to_be_visible()
+    save = card.get_by_role("button", name="حفظ والانتقال إلى العينة التالية", exact=True)
+    save.click()
+    expect(card.get_by_text("مطلوب لهذا القرار.")).to_have_count(2)
+    reads_right()
+    card.get_by_label("مقبولة", exact=True).check()
+    save.click()
+    expect(messages).to_contain_text(re.compile(rf"{re.escape(waiting.code)}.*: مقبولة"))
+    reads_right()
+
+    adding = page.locator("#add-specimen")
+    pick(field(adding, "نوع العينة"), label="\u2066Serum\u2069")
+    adding.get_by_role("button", name="وعاء واحد إضافي", exact=True).click()
+    expect(field(adding, "الأوعية")).to_have_value("2")
+    adding.get_by_label("أكياس تبريد، لا تزال باردة", exact=True).check()
+    adding.get_by_label("لم يُتخذ القرار بعد", exact=True).check()
+    adding.get_by_role("button", name="حفظ وإضافة عينة أخرى", exact=True).click()
+    expect(messages).to_contain_text("سُجّلت العينة")
+    made = accession.specimens.filter(parent__isnull=True).latest("pk")
+    assert made.containers == 2 and made.coolant_state == "cold" and made.is_pending
+    expect(messages).to_contain_text(made.code)
+    reads_right()
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Français").check()
+        page.get_by_role("button", name="حفظ", exact=True).click()
+        expect(page).to_have_url(re.compile(r"/$"))
+        page.set_viewport_size({"width": 320, "height": 800})
+        page.goto(url)
+        expect(main).to_have_attribute("lang", "fr")
+        for button in main.locator(".vr-form-actions .btn").all():
+            inside = button.evaluate(
+                "e => { const b = e.getBoundingClientRect(),"
+                " c = e.closest('.card').getBoundingClientRect();"
+                " return b.left >= c.left && b.right <= c.right; }"
+            )
+            assert inside, button.inner_text()
     assert page.console_errors == []
 
 

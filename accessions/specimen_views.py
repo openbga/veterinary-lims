@@ -1,6 +1,7 @@
 """Staff pages for specimens and the laboratory's rejection reasons: the Specimens panel on an
 accession's page, recording a specimen, a specimen's page with its history, deciding one on
-receipt, correcting one, and the list, page and forms of the rejection reasons.
+receipt, correcting one, and the list, page and forms of the rejection reasons. A specimen's page
+and forms and the bench's Receipt decisions are in the person's language (core.language).
 
 Every staff role reads; RECORD_ROLES record and decide specimens on an open accession,
 CORRECT_ROLES correct them, and REASON_ROLES keep the rejection reasons (accessions.specimens
@@ -14,7 +15,7 @@ from django.db import OperationalError, transaction
 from django.db.models import prefetch_related_objects
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext, gettext_noop, pgettext
 
 from accounts.roles import require_staff
 from core.concurrency import one_reading, reading_account
@@ -55,12 +56,17 @@ from .specimen_selectors import specimens_with_lineage
 from .specimen_wording import (
     decided,
     decision_confirmed,
+    form_titles,
     page_titles,
+    recorded,
     source_decision,
     specimen_history,
+    worded_card,
     worded_lineage,
+    worded_specimen,
 )
 from .specimens import (
+    ALREADY_DECIDED,
     CANCELLED,
     CONFLICT,
     REASON_CHANGED,
@@ -75,8 +81,11 @@ from .specimens import (
 from .wording import worded_orders
 
 # Said on a specimen's page, which is translated (core.language).
-DECIDED = gettext_noop("This specimen is already decided. Correct it with a reason instead.")
 CORRECTED = gettext_noop("Corrections recorded with their reason.")
+ADD_TITLE = gettext_noop("Add specimen to {accession}")
+DECIDE_TITLE = gettext_noop("Decide {specimen}")
+CORRECT_TITLE = gettext_noop("Correct {specimen}")
+RECEIPT_TITLE = gettext_noop("Receipt decisions for {accession}")
 RETIRED_REASON = (
     "This rejection reason is retired. Specimens rejected with it keep it; it is not offered for "
     "new rejections."
@@ -194,20 +203,22 @@ def specimen_add(request, pk):
             # The accession's page itself, not its panel's fragment: the dialog opened from that
             # page reloads it only for another address.
             return redirect("accessions:detail", pk=accession.pk)
+    title, heading = form_titles(ADD_TITLE, accession=accession.number)
     return _render_kept(
         request,
         "accessions/specimen_form.html",
         {
-            "page_title": f"Add specimen to {accession.number}",
-            "submit_label": "Record specimen",
+            "page_title": title,
+            "heading": heading,
+            "submit_label": gettext("Record specimen"),
             "form": form,
             "accession": accession,
             "keep": "specimen-add",
             "keep_id": accession.pk,
             "crumbs": [
-                ("Accessions", reverse("accessions:list")),
-                (accession.number, record_url),
-                ("Add specimen", None),
+                (gettext("Accessions"), reverse("accessions:list")),
+                (in_order(accession.number), record_url),
+                (gettext("Add specimen"), None),
             ],
             "cancel_url": record_url,
         },
@@ -299,9 +310,8 @@ def specimen_decide(request, pk):
         messages.error(request, gettext(CANCELLED))
         return redirect(record_url)
     if not specimen.is_pending and request.method != "POST":
-        messages.error(request, gettext(DECIDED))
+        messages.error(request, gettext(ALREADY_DECIDED))
         return redirect(record_url)
-    code = specimen.display_code
     form = DecideForm(
         request.POST if request.method == "POST" else None, accession=accession, specimen=specimen
     )
@@ -320,22 +330,24 @@ def specimen_decide(request, pk):
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, Specimen, specimen.pk, SPECIMEN_CHANGED)
+    title, heading = form_titles(DECIDE_TITLE, specimen=specimen)
     return _render_kept(
         request,
         "accessions/specimen_form.html",
         {
-            "page_title": f"Decide {code}",
-            "submit_label": "Record decision",
+            "page_title": title,
+            "heading": heading,
+            "submit_label": gettext("Record decision"),
             "form": form,
             "accession": accession,
-            "specimen": specimen,
+            "specimen": worded_specimen(specimen),
             "keep": "specimen-decide",
             "keep_id": specimen.pk,
             "crumbs": [
-                ("Accessions", reverse("accessions:list")),
-                (accession.number, _accession_url(accession)),
-                (code, record_url),
-                ("Decide", None),
+                (gettext("Accessions"), reverse("accessions:list")),
+                (in_order(accession.number), _accession_url(accession)),
+                (specimen.name, record_url),
+                (pgettext("specimen", "Decide"), None),
             ],
             "cancel_url": record_url,
         },
@@ -353,7 +365,6 @@ def specimen_correct(request, pk):
     if specimen.subject.is_pool and accession.is_reported:
         messages.error(request, gettext(RELEASED))
         return redirect(record_url)
-    code = specimen.display_code
     form = CorrectSpecimenForm(
         request.POST if request.method == "POST" else None, accession=accession, specimen=specimen
     )
@@ -372,22 +383,24 @@ def specimen_correct(request, pk):
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, Specimen, specimen.pk, SPECIMEN_CHANGED)
+    title, heading = form_titles(CORRECT_TITLE, specimen=specimen)
     return _render_kept(
         request,
         "accessions/specimen_form.html",
         {
-            "page_title": f"Correct {code}",
-            "submit_label": "Save corrections",
+            "page_title": title,
+            "heading": heading,
+            "submit_label": gettext("Save corrections"),
             "form": form,
             "accession": accession,
-            "specimen": specimen,
+            "specimen": worded_specimen(specimen),
             "keep": "specimen-correct",
             "keep_id": specimen.pk,
             "crumbs": [
-                ("Accessions", reverse("accessions:list")),
-                (accession.number, _accession_url(accession)),
-                (code, record_url),
-                ("Correct", None),
+                (gettext("Accessions"), reverse("accessions:list")),
+                (in_order(accession.number), _accession_url(accession)),
+                (specimen.name, record_url),
+                (pgettext("specimen", "Correct"), None),
             ],
             "cancel_url": record_url,
         },
@@ -420,7 +433,7 @@ def specimen_receipt(request, pk):
     if posted is not None and action not in ("decide", "add"):
         return redirect(_receipt_url(accession))
     if action == "decide" and chosen not in {row.specimen.pk for row in rows}:
-        messages.error(request, SPECIMEN_CHANGED)
+        messages.error(request, gettext(SPECIMEN_CHANGED))
         return redirect(_receipt_url(accession))
 
     may_correct = can_correct_specimens(request.user)
@@ -457,9 +470,7 @@ def specimen_receipt(request, pk):
                 **form.values(),
             )
             if done is not None:
-                messages.success(
-                    request, f"{specimen.display_code}: {done.get_decision_display()}."
-                )
+                messages.success(request, decision_confirmed(done))
                 # The next card not decided yet, in the page's order, from this one round.
                 order = [card["specimen"] for card in cards]
                 at = next(i for i, row in enumerate(order) if row.pk == chosen)
@@ -480,10 +491,7 @@ def specimen_receipt(request, pk):
             add_form, add_specimen, actor=request.user, accession_id=accession.pk, **values
         )
         if added is not None:
-            messages.success(
-                request,
-                f"Specimen {added.display_code} recorded: {added.get_decision_display()}.",
-            )
+            messages.success(request, recorded(added))
             if posted.get("then") == "another":
                 return redirect(
                     _receipt_url(
@@ -506,20 +514,24 @@ def specimen_receipt(request, pk):
         waiting = [card for card in cards if card["form"] is not None]
         for card in waiting:
             card["secondary"] = card is not waiting[0]
+        for card in cards:
+            worded_card(card["specimen"])
+        title, heading = form_titles(RECEIPT_TITLE, accession=accession.number)
         return render(
             request,
             "accessions/specimen_receipt.html",
             {
-                "page_title": f"Receipt decisions for {accession.number}",
+                "page_title": title,
+                "heading": heading,
                 "accession": accession,
                 "cards": cards,
                 "decided": decided,
                 "add_form": add_form,
                 "add_secondary": bool(waiting),
                 "crumbs": [
-                    ("Accessions", reverse("accessions:list")),
-                    (accession.number, _accession_url(accession)),
-                    ("Receipt decisions", None),
+                    (gettext("Accessions"), reverse("accessions:list")),
+                    (in_order(accession.number), _accession_url(accession)),
+                    (gettext("Receipt decisions"), None),
                 ],
                 "accession_url": _accession_url(accession),
             },

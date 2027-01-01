@@ -151,10 +151,14 @@ SPECIMEN_HAS_REVIEWED = gettext_noop(
     "Results of tests on this specimen are reviewed (%(names)s): they change only through an "
     "amendment, so the specimen is not rejected and its type and subject stay as they are."
 )
-REVIEWED_FACTS_CHANGED = (
-    "Results of {names} are reviewed: what they were judged against (the collection day, and the "
+REVIEWED_FACTS_CHANGED = gettext_noop(
+    "Results of %(names)s are reviewed: what they were judged against (the collection day, and the "
     "species and any individual breed, sex and age as the accession recorded them) changes only "
     "through an amendment. Nothing was saved."
+)
+OFFICIAL_ANIMAL_FIXED = gettext_noop(
+    "This specimen keeps the animal named on its cancelled official order. Record a separate "
+    "specimen for another animal."
 )
 CONFLICT = (
     "Another change to these records was being saved at the same moment. Nothing was saved; "
@@ -816,12 +820,7 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
         specimen.subject_id != stored_subject
         and OfficialOrder.objects.filter(order__specimen_id=specimen.pk).exists()
     ):
-        raise ValidationError(
-            {
-                "subject": "This specimen keeps the animal named on its cancelled official order. "
-                "Record a separate specimen for another animal."
-            }
-        )
+        raise ValidationError({"subject": OFFICIAL_ANIMAL_FIXED})
 
 
 # --- What a reviewed order's results were judged against ---------------------------------------
@@ -880,4 +879,4 @@ def refuse_changing_what_was_reviewed(before, accession_id):
         code for pk, (code, facts) in before.items() if after.get(pk, (code, None))[1] != facts
     ]
     if changed:
-        raise ValidationError(REVIEWED_FACTS_CHANGED.format(names=", ".join(changed)))
+        raise ValidationError(REVIEWED_FACTS_CHANGED, params={"names": ", ".join(changed)})

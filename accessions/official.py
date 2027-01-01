@@ -11,6 +11,7 @@ import datetime
 
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
+from django.utils.translation import gettext_noop
 
 from accounts.acting import holding
 from catalog.models import Section, Test
@@ -34,7 +35,9 @@ TEXT_FIELDS = (
 DETAIL_FIELDS = (*TEXT_FIELDS, "drawn_on", "no_markings")
 CHANGED = "The official form or test changed. Check the current details and try again."
 NOT_AVAILABLE = "Choose an active official test with a result line in an active section."
-MISMATCH = "The draw date must match the collection date of the specimen ordered against."
+MISMATCH = gettext_noop(
+    "The draw date must match the collection date of the specimen ordered against."
+)
 
 
 class OfficialFormError(ValidationError):

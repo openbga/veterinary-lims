@@ -1,5 +1,6 @@
-"""What the tests of a staff list in the person's language share (core.language): signing in with a
-language chosen, the demonstration's records, and reading a page's words."""
+"""What the tests of a page in the person's language share (core.language): signing in with a
+language chosen, the demonstration's records, reading a page's words, and what a form shows and
+refuses."""
 
 import html
 import re
@@ -13,6 +14,7 @@ from core.language import LANGUAGE_KEY
 from core.models import UserPreference
 
 CHOSEN = [code for code, _name in settings.LANGUAGES if code != "en"]
+EVERY = ["en", *CHOSEN]
 
 
 def shown(text):
@@ -52,6 +54,55 @@ def left_in_english(english, own, records):
         for text in texts(english) & texts(own)
         if text not in records and not re.fullmatch(r"[\d.,:%/ –-]+(?: [A-Z]{3,4})?|·|—", text)
     }
+
+
+# --- Forms ---
+
+
+def words(code, text, context=None, **values):
+    """`text` in the language `code`, which must have words of its own for it, as shown."""
+    own = in_words(code, text, context)
+    assert (own == text) is (code == "en"), f"{code}: {text!r}"
+    return plain(own % values if values else own)
+
+
+def plain(text):
+    """Without markup, or the marks that set a record apart where markup cannot."""
+    return re.sub("[\u2066\u2069]", "", shown(text)).strip()
+
+
+def body_in(page, code):
+    """The <main> of `page`, which says it is in `code` and holds no part marked English."""
+    assert page.status_code == 200
+    tag, body = main_part(page)
+    assert (f'lang="{code}"' in tag) if code != "en" else ("lang=" not in tag)
+    assert 'lang="en"' not in body
+    return body
+
+
+def typed(client, url, **given):
+    """What the form at `url` posts as drawn, with `given` typed in it."""
+    from .specimens.test_verify_recovery import RecordForm  # not for every user of this plugin
+
+    page = client.get(url)
+    assert page.status_code == 200
+    return RecordForm(page.content.decode()).values | given
+
+
+def refusals(client, url, data, *apart):
+    """What the form says when `data` is refused: of the whole form, and of each field. Right to
+    left, each record in `apart` is set apart: the sentence around it runs the other way."""
+    page = client.post(url, data)
+    assert page.status_code == 200, page.headers.get("Location")
+    with translation.override(page.headers["Content-Language"]):
+        errors = page.context["form"].errors
+        said = {name: [plain(str(text)) for text in found] for name, found in errors.items()}
+    body = main_part(page)[1]
+    if page.headers["Content-Language"] in ("ar", "ur"):
+        assert all(f"\u2066{record}\u2069" in body for record in apart)
+    body = plain(body)
+    assert said and all(text in body for found in said.values() for text in found)
+    return said
 
 
 @pytest.fixture

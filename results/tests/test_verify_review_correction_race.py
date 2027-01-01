@@ -130,7 +130,7 @@ def test_review_and_collection_day_correction_serialize_on_the_accession(
     (event,) = AuditEvent.objects.exclude(pk__in=audit_before)
 
     if review_first:
-        assert refusal.messages == [REVIEWED_FACTS_CHANGED.format(names=done.test_code)]
+        assert refusal.messages == [REVIEWED_FACTS_CHANGED % {"names": done.test_code}]
         assert (target.revision, target.collected_on) == (target_revision, target_day_before)
         assert held_specimen.collection_date == original_day
         assert held_subject.age_days == original_age
