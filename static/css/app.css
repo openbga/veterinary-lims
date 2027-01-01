@@ -3619,6 +3619,7 @@ fieldset.vr-field > legend {
 
 .vr-choice-button .form-check-label {
   display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--vr-space-1);
   min-height: var(--vr-touch-target);
