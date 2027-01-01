@@ -5247,9 +5247,11 @@ def test_values_and_intervals_read_in_order_right_to_left(page: Page, demo, view
     reads(page.locator("#main div.small", has_text=re.compile("^Interval ")).first, "Interval ")
 
     # A phrase in a flex box, as a button is and as a cell is on a phone, stays in one piece.
-    panel = f"/accessions/{Accession.objects.get(number__endswith='-000001').pk}/"
-    page.goto(panel)
-    reads(page.locator("#main a.btn", has_text="Order tests on").first, "Order tests on 26-000001")
+    # Early in January the demonstration has a first accession of each of two years.
+    first = Accession.objects.filter(number__endswith="-000001").order_by("number").first()
+    page.goto(f"/accessions/{first.pk}/")
+    ordering = page.locator("#main a.btn", has_text="Order tests on").first
+    reads(ordering, f"Order tests on {first.number}")
     made = page.locator("#main td > span", has_text=re.compile(r"^\s*Made "))
     reads(made.first, "Made 2")
 
