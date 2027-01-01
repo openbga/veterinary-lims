@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:20-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -351,7 +351,7 @@ msgid "Deviation"
 msgstr "Écart"
 
 msgid "How it departs from what the laboratory specifies, for example haemolysed or warm on arrival."
-msgstr "En quoi il s’écarte de ce que le laboratoire prescrit, par exemple hémolysé ou chaud à l’arrivée."
+msgstr "En quoi il s’écarte de ce que le laboratoire prescrit, par exemple hémolysé ou non réfrigéré à l’arrivée."
 
 msgid "Client consulted"
 msgstr "Client consulté"
@@ -936,8 +936,9 @@ msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 msgstr "Enregistrement <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 
 #, python-format
+msgctxt "accession"
 msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "Prélevé le <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Échantillons prélevés le <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
 msgstr "Prenez la décision pour chaque échantillon à sa sortie du colis. Aucune analyse n’est possible sur un échantillon sans décision ou rejeté. La réfrigération et les problèmes des contenants sont enregistrés à l’ajout de l’échantillon ; un échantillon déjà enregistré se modifie avec « Corriger » et un motif."
@@ -6315,6 +6316,10 @@ msgstr "Reçu le <time datetime=\"%(iso)s\">%(day)s</time>"
 
 msgid "No submitting site"
 msgstr "Aucun site d’envoi"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Prélevé le <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "No eligible released values."
 msgstr "Aucune valeur publiée admissible."

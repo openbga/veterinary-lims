@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:20-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -933,8 +933,9 @@ msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 msgstr "Aksesi <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 
 #, python-format
+msgctxt "accession"
 msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "Dikumpulkan <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Diambil <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
 msgstr "Putuskan setiap spesimen saat dikeluarkan dari kotak. Spesimen yang belum diputuskan, atau ditolak, tidak dapat diuji. Pendingin dan masalah wadah dicatat saat spesimen ditambahkan; spesimen yang sudah dicatat diubah melalui “Koreksi” dengan alasan."
@@ -6258,6 +6259,10 @@ msgstr "Diterima <time datetime=\"%(iso)s\">%(day)s</time>"
 
 msgid "No submitting site"
 msgstr "Tanpa lokasi pengirim"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Dikumpulkan <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "No eligible released values."
 msgstr "Tidak ada nilai yang dirilis yang memenuhi syarat."

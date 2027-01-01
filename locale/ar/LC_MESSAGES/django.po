@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:20-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -948,8 +948,9 @@ msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 msgstr "سجل الاستقبال <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 
 #, python-format
+msgctxt "accession"
 msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "جُمعت في <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "جُمعت العينات في <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
 msgstr "اتخذ القرار بشأن كل عينة عند إخراجها من الصندوق. لا تُجرى فحوص على عينة لم يُتخذ القرار بشأنها بعد أو عينة مرفوضة. يُسجَّل التبريد ومشكلات الأوعية عند إضافة العينة؛ أما العينة المسجلة فتُغيَّر من خلال «تصحيح» مع ذكر السبب."
@@ -6543,6 +6544,10 @@ msgstr "استُلم في <time datetime=\"%(iso)s\">%(day)s</time>"
 
 msgid "No submitting site"
 msgstr "لا موقع مرسِل"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "جُمعت في <time datetime=\"%(day)s\">%(day)s</time>"
 
 msgid "No eligible released values."
 msgstr "لا قيم صادرة مستوفية للشروط."

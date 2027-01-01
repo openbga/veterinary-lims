@@ -21,7 +21,7 @@ keeps its order right to left.
 {% block page_meta %}{% page_meta %}
   <li>{% progress done=decided total=cards|length translated=True %} {% translate "decided" context "progress" %}</li>
   <li>{% blocktranslate with url=accession_url number=accession.number %}Accession <a class="vr-id" href="{{ url }}">{{ number }}</a>{% endblocktranslate %}</li>
-  <li>{% blocktranslate with day=accession.collected_on|date:"Y-m-d" %}Collected <time datetime="{{ day }}">{{ day }}</time>{% endblocktranslate %}</li>
+  <li>{% blocktranslate with day=accession.collected_on|date:"Y-m-d" context "accession" %}Collected <time datetime="{{ day }}">{{ day }}</time>{% endblocktranslate %}</li>
 {% endpage_meta %}{% endblock %}
 {% block content %}
 <p class="vr-muted">{% translate "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason." %}</p>

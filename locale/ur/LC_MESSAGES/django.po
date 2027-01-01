@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:20-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -936,8 +936,9 @@ msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 msgstr "اکسیشن <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 
 #, python-format
+msgctxt "accession"
 msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "<time datetime=\"%(day)s\">%(day)s</time> کو جمع کیا گیا"
+msgstr "نمونے <time datetime=\"%(day)s\">%(day)s</time> کو جمع کیے گئے"
 
 msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
 msgstr "ہر نمونے کا فیصلہ ڈبے سے نکالتے وقت کریں۔ جس نمونے کا ابھی فیصلہ نہیں ہوا، یا جو مسترد ہو، اس پر کوئی ٹیسٹ نہیں ہو سکتا۔ ٹھنڈک اور کنٹینرز کے مسائل نمونہ شامل کرتے وقت درج ہوتے ہیں؛ درج شدہ نمونہ ”درست کریں“ سے، وجہ کے ساتھ، بدلا جاتا ہے۔"
@@ -6315,6 +6316,10 @@ msgstr "<time datetime=\"%(iso)s\">%(day)s</time> کو موصول ہوئی"
 
 msgid "No submitting site"
 msgstr "کوئی بھیجنے والی سائٹ نہیں"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(day)s\">%(day)s</time> کو جمع کیا گیا"
 
 msgid "No eligible released values."
 msgstr "کوئی اہل جاری شدہ قدر نہیں۔"

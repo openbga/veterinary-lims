@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:20-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -929,15 +929,16 @@ msgstr "ক্লায়েন্টের সঙ্গে পরামর্�
 
 msgctxt "progress"
 msgid "decided"
-msgstr "টির সিদ্ধান্ত হয়েছে"
+msgstr "সিদ্ধান্ত হয়েছে"
 
 #, python-format
 msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 msgstr "অ্যাক্সেশন <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
 
 #, python-format
+msgctxt "accession"
 msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
-msgstr "<time datetime=\"%(day)s\">%(day)s</time> তারিখে সংগৃহীত"
+msgstr "নমুনা <time datetime=\"%(day)s\">%(day)s</time> তারিখে সংগৃহীত"
 
 msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
 msgstr "বাক্স থেকে বের করার সময় প্রতিটি নমুনার সিদ্ধান্ত নিন। যে নমুনার এখনও সিদ্ধান্ত হয়নি, বা যা প্রত্যাখ্যাত, তাতে কোনো পরীক্ষা করা যায় না। শীতলকারক ও পাত্রের সমস্যা নমুনা যোগ করার সময় রেকর্ড করা হয়; রেকর্ড করা নমুনা “সংশোধন করুন” দিয়ে, কারণসহ, বদলানো হয়।"
@@ -6315,6 +6316,10 @@ msgstr "<time datetime=\"%(iso)s\">%(day)s</time> তারিখে গৃহ�
 
 msgid "No submitting site"
 msgstr "কোনো প্রেরণকারী সাইট নেই"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(day)s\">%(day)s</time> তারিখে সংগৃহীত"
 
 msgid "No eligible released values."
 msgstr "কোনো উপযুক্ত প্রকাশিত মান নেই।"

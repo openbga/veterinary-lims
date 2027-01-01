@@ -611,6 +611,10 @@ def test_the_bench_page_is_in_the_persons_language(
         *detail_words(code),
         f"{done} {words(code, 'decided', 'progress')}",
         words(code, "Receipt decisions"),
+        plain(
+            in_words(code, 'Collected <time datetime="%(day)s">%(day)s</time>', "accession")
+            % {"day": accession.collected_on.isoformat()}
+        ),
         words(code, "Add a specimen"),
         words(code, "Record specimen"),
         words(code, "Save and next specimen"),
@@ -818,6 +822,31 @@ def test_the_form_that_records_a_pool_stays_in_english(sources, cs, read_in, cod
     assert errors == {"deviation": [specimens.REQUIRED], "report_statement": [specimens.REQUIRED]}
     errors = client.post(url, data | {"shown": ""}).context["form"].errors
     assert errors == {"__all__": [SHOWN_STALE]}
+
+
+def test_a_pool_form_given_back_after_a_sign_in_stays_in_english(
+    client, sources, serum, cs, sup, monkeypatch
+):
+    UserPreference.objects.create(user=cs, key=LANGUAGE_KEY, value="ar")
+    edits = {"specimen_type": str(serum.pk), "coolant_state": "cold", "decision": "accepted"}
+
+    def intervene():
+        update_specimen_type(
+            actor=sup,
+            specimen_type_id=serum.pk,
+            expected_revision=serum.revision,
+            reason="Use the revised name.",
+            name="Revised serum",
+        )
+
+    pages = []
+    get = client.get
+    monkeypatch.setattr(client, "get", lambda *args: pages.append(get(*args)) or pages[-1])
+    url = reverse("accessions:pool-add", args=[sources[0].accession_id])
+    assert recover(client, cs, url, edits, intervene)["specimen_type"] == ""
+    help_text = str(pages[-1].context["form"].fields["specimen_type"].help_text)
+    assert "The original wording could not be confirmed after sign-in." in help_text
+    assert plain(help_text) in plain(main_part(pages[-1])[1])
 
 
 def test_the_offer_of_a_correction_leaves_out_what_it_cannot_become(add, pending):

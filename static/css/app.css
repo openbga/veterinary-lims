@@ -3822,7 +3822,7 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
 
 /* A button's words can be longer than a phone's card in some languages (Save and next specimen in
    French): they take a second line inside it. */
-.vr-form-actions > .btn {
+.card-body .vr-form-actions > .btn {
   max-width: 100%;
   white-space: normal;
 }
