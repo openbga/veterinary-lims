@@ -13,7 +13,7 @@ to left.
 {% block content %}
 <p class="vr-muted">{% if correcting %}{% blocktranslate with specimen=record.name %}Derived specimen <span class="vr-id vr-id-wrap vr-id-whole">{{ specimen }}</span>.{% endblocktranslate %} {% endif %}{% blocktranslate with specimen=parent.name subject=record.subject.label|in_order %}Parent specimen <span class="vr-id vr-id-wrap vr-id-whole">{{ specimen }}</span> · {{ subject }}.{% endblocktranslate %}</p>
 {% if changed_specimens %}
-{% translate "Current specimen details" as panel_title %}{% panel title=panel_title class="mb-3" %}
+{% translate "Current specimen details" as panel_title %}{% panel title=panel_title heading_id="current-specimen-details-heading" class="mb-3" %}
   {% for current in changed_specimens %}
   <dl class="vr-facts">
     {% translate "Specimen identifier" as label %}{% fact label=label %}<a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' current.pk %}">{{ current.name }}</a>{% endfact %}

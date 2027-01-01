@@ -76,7 +76,7 @@
         },
         {
           "label": "Language",
-          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, choices, buttons and messages. Identifiers, animals, groups and specimen types stay as entered. The specimen's page, where a save takes you, is in that language too. This help is in English."
+          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, choices, buttons, messages and the current details shown after a change. Identifiers, animals, groups and specimen types stay as entered. The specimen's page, where a save takes you, is in that language too. This help is in English."
         }
       ]
     }

@@ -92,14 +92,18 @@ def typed(client, url, **given):
     return RecordForm(page.content.decode()).values | given
 
 
-def refusals(client, url, data):
-    """What the form says when `data` is refused: of the whole form, and of each field."""
+def refusals(client, url, data, *apart):
+    """What the form says when `data` is refused: of the whole form, and of each field. Right to
+    left, each record in `apart` is set apart: the sentence around it runs the other way."""
     page = client.post(url, data)
     assert page.status_code == 200, page.headers.get("Location")
     with translation.override(page.headers["Content-Language"]):
         errors = page.context["form"].errors
         said = {name: [plain(str(text)) for text in found] for name, found in errors.items()}
-    body = plain(main_part(page)[1])
+    body = main_part(page)[1]
+    if page.headers["Content-Language"] in ("ar", "ur"):
+        assert all(f"\u2066{record}\u2069" in body for record in apart)
+    body = plain(body)
     assert said and all(text in body for found in said.values() for text in found)
     return said
 
@@ -282,6 +286,7 @@ def test_a_record_changed_meanwhile_shows_its_current_details(
     details = plain(body[: body.index("<form")].split("</h2>")[-1])
     heading = words(code, "Current specimen details")
     assert heading in said
+    assert 'id="current-specimen-details-heading"' in body  # the same name in every script
     current = [
         (words(code, "Specimen identifier"), specimen.code),
         (words(code, "Receipt decision"), words(code, "Accepted", "specimen decision")),
@@ -312,8 +317,8 @@ def test_a_refused_entry_says_why(
     today = laboratory_today()
     good = typed(client, url, kind="aliquot", specimen_type=edta.pk, made_on=today)
 
-    def said(**given):
-        return refusals(client, url, good | given)
+    def said(*apart, **given):
+        return refusals(client, url, good | given, *apart)
 
     tomorrow = today + datetime.timedelta(days=1)
     assert said(made_on=tomorrow) == {"made_on": [words(code, specimens.COLLECTED_IN_FUTURE)]}
@@ -368,7 +373,7 @@ def test_a_refused_entry_says_why(
         name="EDTA blood (2 mL)",
     )
     name = words(code, specimens.TYPE_RENAMED, name="EDTA blood (2 mL)")
-    assert said() == {"specimen_type": [name]}
+    assert said("EDTA blood (2 mL)") == {"specimen_type": [name]}
     update_specimen_type(
         actor=sup,
         specimen_type_id=edta.pk,
@@ -418,20 +423,21 @@ def test_a_refused_correction_says_why(
     url = url_of("correct", child)
     good = typed(client, url, reason=REASON)
 
-    def said(**given):
-        return refusals(client, url, good | given)
+    def said(*apart, **given):
+        return refusals(client, url, good | given, *apart)
 
     assert said() == {"__all__": [words(code, specimens.NO_CHANGE)]}
+    assert set(said(reason=" ")) == set(said(reason="\0")) == {"reason"}
     place(cs, child, chem)
     ordered = words(code, orders.SPECIMEN_HAS_ORDERS, names=chem.code)
-    assert said(specimen_type=serum.pk) == {"__all__": [ordered]}
+    assert said(chem.code, specimen_type=serum.pk) == {"__all__": [ordered]}
 
     def reviewed(*args, **kwargs):
         raise ValidationError(orders.SPECIMEN_HAS_REVIEWED, params={"names": "CHEM, CBC"})
 
     with monkeypatch.context() as patched:
         patched.setattr(derived, "refuse_change_with_orders", reviewed)
-        assert said(specimen_type=serum.pk) == {
+        assert said("CHEM, CBC", specimen_type=serum.pk) == {
             "__all__": [words(code, orders.SPECIMEN_HAS_REVIEWED, names="CHEM, CBC")]
         }
 
@@ -467,12 +473,9 @@ def test_a_date_after_what_was_made_from_it_names_the_specimen(older, edta, cs, 
     url = url_of("correct", block)
     data = typed(client, url, made_on=laboratory_today(), reason=REASON)
     named = f"{slide.code} {words(code, '(demonstration)')}"
-    assert refusals(client, url, data) == {
+    assert refusals(client, url, data, slide.code, first) == {
         "made_on": [words(code, derived.AFTER_CHILD, specimen=named, day=first)]
     }
-    if code in ("ar", "ur"):  # each value set apart: the sentence around it runs the other way
-        body = main_part(client.post(url, data))[1]
-        assert f"\u2066{slide.code}\u2069" in body and f"\u2066{first}\u2069" in body
 
 
 # --- Typing given back after a sign-in ----------------------------------------------------------
