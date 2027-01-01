@@ -2173,6 +2173,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Identifiers, record numbers, names, codes, schemes and reasons stay as entered. The form of a retired system now marks it
   Retired, as its own page does, instead of Inactive.
 
+- **Changed:** The forms of a derived specimen in each person's language (2026-12-31, Accessions)
+
+  **Add derived specimen** and **Correct derived specimen** are now in the language each person chose: their fields,
+  help, kinds of preparation, buttons, the current details shown when a record changed meanwhile, and why an entry is
+  refused.
+
+  Identifiers, animals, groups, specimen types, tests and reasons stay as entered. The forms that record, decide or
+  correct a received specimen, record a pool or order tests are still in English.
+
 - **Changed:** The species pages in each person's language (2026-12-31, Species)
 
   The Species list, a species' own page with its tests, breeds and history, and the forms that add or change a species or a

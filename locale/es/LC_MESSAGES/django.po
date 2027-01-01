@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:22-0500\n"
+"POT-Creation-Date: 2026-12-31 20:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -112,8 +112,87 @@ msgstr[2] "%(count)s secciones sin órdenes abiertas"
 msgid "You lead no section, so every section is shown."
 msgstr "Usted no dirige ninguna sección, por lo que se muestran todas."
 
+msgid "Choose an accepted specimen or a specimen made from one."
+msgstr "Elija una muestra aceptada o una muestra preparada a partir de una aceptada."
+
+msgid "This parent's next specimen identifier exceeds the supported length."
+msgstr "El siguiente identificador de esta muestra de origen supera la longitud admitida."
+
+#, python-format
+msgid "The parent was made on %(day)s."
+msgstr "La muestra de origen se preparó el %(day)s."
+
+#, python-format
+msgid "The accession was received on %(day)s."
+msgstr "El ingreso se recibió el %(day)s."
+
+#, python-format
+msgid "%(specimen)s was made from this specimen on %(day)s."
+msgstr "%(specimen)s se preparó a partir de esta muestra el %(day)s."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgid "Choose a specimen type offered on this form."
+msgstr "Elija un tipo de muestra de los que ofrece este formulario."
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(retirado)"
+
+msgctxt "derived specimen"
+msgid "Kind"
+msgstr "Tipo de preparación"
+
+msgid "Choose what was made"
+msgstr "Elija qué se preparó"
+
+msgid "Specimen type"
+msgstr "Tipo de muestra"
+
+msgid "Choose the specimen type"
+msgstr "Elija el tipo de muestra"
+
+msgid "Choose the type of the material made. Tests are offered for this type."
+msgstr "Elija el tipo del material preparado. Las pruebas se ofrecen para este tipo."
+
+msgid "Date made"
+msgstr "Fecha de preparación"
+
+msgid "Reason for correction"
+msgstr "Motivo de la corrección"
+
+msgid "Preparation"
+msgstr "Preparación"
+
+msgid "Change record"
+msgstr "Registro del cambio"
+
+msgid "Check the wording and choose the specimen type again after sign-in."
+msgstr "Tras iniciar sesión, compruebe el nombre y vuelva a elegir el tipo de muestra."
+
+msgid "The parent changed. Check the parent and choose the specimen type again."
+msgstr "La muestra de origen ha cambiado. Compruébela y vuelva a elegir el tipo de muestra."
+
 msgid "Select a parent accepted for testing."
 msgstr "Seleccione una muestra de origen aceptada para las pruebas."
+
+msgid "Correct derived specimen"
+msgstr "Corregir muestra preparada"
+
+msgid "Add derived specimen"
+msgstr "Añadir muestra preparada"
+
+msgid "Save corrections"
+msgstr "Guardar correcciones"
+
+msgid "Record derived specimen"
+msgstr "Registrar muestra preparada"
+
+msgid "Accessions"
+msgstr "Ingresos"
 
 msgid "Any status"
 msgstr "Cualquier estado"
@@ -187,11 +266,25 @@ msgstr "Ingreso, muestra, animal, grupo, pool o prueba"
 msgid "This accession is cancelled. It takes no new order, and its orders are kept as they were."
 msgstr "Este ingreso está cancelado. No admite órdenes nuevas y sus órdenes se conservan como estaban."
 
+#, python-format
+msgid "Tests are ordered on this specimen (%(names)s). Cancel them before rejecting it or changing its type, animal or group."
+msgstr "Hay pruebas solicitadas para esta muestra (%(names)s). Cancélelas antes de rechazarla o de cambiar su tipo, animal o grupo."
+
+#, python-format
+msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
+msgstr "Los resultados de pruebas de esta muestra están revisados (%(names)s): solo cambian mediante una modificación del informe, por lo que la muestra no se rechaza y su tipo y su animal o grupo se conservan como están."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "Este ingreso tiene un informe publicado. Sus registros de pools ya no cambian."
 
+msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
+msgstr "Esta muestra forma parte actualmente de un pool. Debe conservar su animal, su tipo y su aptitud para las pruebas."
+
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "Una orden de este pool tiene resultados. Su composición ya no cambia."
+
+msgid "This page is out of date. Reload it, check your choices and save again."
+msgstr "Esta página está desactualizada. Vuelva a cargarla, revise sus elecciones y guarde de nuevo."
 
 msgid "Yes"
 msgstr "Sí"
@@ -243,9 +336,6 @@ msgstr "Ya se ha tomado la decisión sobre esta muestra. Corríjala indicando un
 
 msgid "Corrections recorded with their reason."
 msgstr "Correcciones registradas con su motivo."
-
-msgid "Accessions"
-msgstr "Ingresos"
 
 msgid "No coolant (ambient)"
 msgstr "Sin refrigeración (temperatura ambiente)"
@@ -302,22 +392,12 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "Extracto de ácido nucleico"
 
-msgctxt "derived specimen"
-msgid "Kind"
-msgstr "Tipo de preparación"
-
-msgid "Date made"
-msgstr "Fecha de preparación"
-
 msgid "Animal"
 msgstr "Animal"
 
 msgctxt "animal group"
 msgid "Group"
 msgstr "Grupo"
-
-msgid "Specimen type"
-msgstr "Tipo de muestra"
 
 msgid "Containers"
 msgstr "Recipientes"
@@ -409,8 +489,24 @@ msgstr[2] "Composición {number} · {count} muestras."
 msgid "{kind} of {specimen}, made {day}. Specimen type: {type}."
 msgstr "{kind} de la muestra {specimen}, con fecha {day}. Tipo de muestra: {type}."
 
+msgid "This specimen changed. Reload and review the current record."
+msgstr "Esta muestra ha cambiado. Vuelva a cargar la página y revise el registro actual."
+
 msgid "This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
 msgstr "Este ingreso está cancelado. No admite muestras nuevas y sus muestras se conservan como estaban."
+
+msgid "Change at least one detail before saving."
+msgstr "Cambie al menos un dato antes de guardar."
+
+msgid "Choose an active specimen type."
+msgstr "Elija un tipo de muestra activo."
+
+#, python-format
+msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
+msgstr "Este tipo de muestra ahora se llama %(name)s. Revise la elección y guarde de nuevo; no se guardó nada."
+
+msgid "This day has not come yet."
+msgstr "Este día aún no ha llegado."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "En ese mismo momento se estaba guardando otro cambio en estos registros. No se guardó nada; se conserva lo que escribió. Guarde de nuevo."
@@ -555,23 +651,34 @@ msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
 #, python-format
+msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
+msgstr "Muestra preparada <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
+
+#, python-format
+msgid "Parent specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s."
+msgstr "Muestra de origen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s."
+
+msgid "Current specimen details"
+msgstr "Datos actuales de la muestra"
+
+msgid "Specimen identifier"
+msgstr "Identificador de la muestra"
+
+msgid "Receipt decision"
+msgstr "Decisión de recepción"
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "Ingreso <span class=\"vr-id\">%(number)s</span>"
 
 msgid "Print labels"
 msgstr "Imprimir etiquetas"
 
-msgid "Correct derived specimen"
-msgstr "Corregir muestra preparada"
-
 msgid "Correct specimen"
 msgstr "Corregir muestra"
 
 msgid "Record decision"
 msgstr "Registrar decisión"
-
-msgid "Add derived specimen"
-msgstr "Añadir muestra preparada"
 
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
@@ -583,15 +690,8 @@ msgstr "Esta muestra no admite pruebas hasta que se acepte."
 msgid "Specimen"
 msgstr "Muestra"
 
-msgid "Specimen identifier"
-msgstr "Identificador de la muestra"
-
 msgid "External pool identifier"
 msgstr "Identificador externo del pool"
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "(retirado)"
 
 msgid "Receipt decision of source"
 msgstr "Decisión de recepción de la muestra de origen"
@@ -623,9 +723,6 @@ msgstr "A la llegada"
 msgctxt "container problem"
 msgid "None"
 msgstr "Ninguno"
-
-msgid "Receipt decision"
-msgstr "Decisión de recepción"
 
 msgctxt "column"
 msgid "Decided"
@@ -1623,9 +1720,6 @@ msgstr "Especie"
 msgid "Sex values"
 msgstr "Valores de sexo"
 
-msgid "Change record"
-msgstr "Registro del cambio"
-
 msgid "Common name"
 msgstr "Nombre común"
 
@@ -1983,9 +2077,6 @@ msgstr "Esta especie ha cambiado. Vuelva a cargar la página y revise el registr
 msgid "This breed changed. Reload and review the current record."
 msgstr "Esta raza ha cambiado. Vuelva a cargar la página y revise el registro actual."
 
-msgid "Change at least one detail before saving."
-msgstr "Cambie al menos un dato antes de guardar."
-
 msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
 msgstr "Esta especie está retirada. Reactívela antes de añadir o reactivar sus razas."
 
@@ -2006,9 +2097,6 @@ msgstr "Registre el nombre del propietario solo para el paciente de una clínica
 
 msgid "Choose an active breed of the animal's species."
 msgstr "Elija una raza activa de la especie del animal."
-
-msgid "This day has not come yet."
-msgstr "Este día aún no ha llegado."
 
 msgid "Give the estimated age as a number."
 msgstr "Indique la edad estimada como un número."
@@ -4768,11 +4856,6 @@ msgstr "Esta página está desactualizada. Vuelva a cargarla, revise su elecció
 msgid "Choose a system from the list."
 msgstr "Elija un sistema de la lista."
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first} {second}"
-
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "Exactamente como lo escribe el otro sistema, con sus letras, cifras y signos de puntuación."
 
@@ -4792,9 +4875,6 @@ msgstr "El sistema que da este número y de qué tipo de número se trata. Cuand
 
 msgid "Identifier of another system"
 msgstr "Identificador de otro sistema"
-
-msgid "Reason for correction"
-msgstr "Motivo de la corrección"
 
 msgid "Reason for ending"
 msgstr "Motivo de la finalización"
@@ -6374,6 +6454,9 @@ msgstr "Marca crítica más antigua:"
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "Sin llamada registrada"
+
+msgid "A current result refers to this record. Keep its kind."
+msgstr "Un resultado actual remite a este registro. Conserve su tipo de preparación."
 
 msgid "Not entered"
 msgstr "Sin introducir"

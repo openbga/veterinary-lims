@@ -1,8 +1,9 @@
 """What a specimen's own page says of it, in the person's language (core.language): its kind,
 condition on arrival and receipt decision, its source, its orders, its history, and what the page
-confirms or refuses after one of its forms, which are still in English. In English these are the
-words of the models. Identifiers, names, specimen types, reasons and every text staff wrote stay as
-recorded, each set apart so that it keeps its order right to left."""
+confirms or refuses after one of its forms. The forms of a derived specimen take their words here
+too; the others are still in English. In English these are the words of the models. Identifiers,
+names, specimen types, reasons and every text staff wrote stay as recorded, each set apart so that
+it keeps its order right to left."""
 
 from django.template.loader import render_to_string
 from django.utils import timezone

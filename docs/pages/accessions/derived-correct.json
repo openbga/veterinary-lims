@@ -77,6 +77,10 @@
         {
           "label": "Access",
           "description": "Client services staff, Laboratory supervisors and Administrators can correct a preparation on an open accession. Technologists can record preparations. Other staff roles can read the specimen. Client portal accounts have no access."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, choices, buttons, messages and the current details shown after a change. Identifiers, animals, groups, specimen types and reasons stay as entered. The specimen's page, where a save takes you, is in that language too. This help is in English."
         }
       ]
     }
@@ -91,6 +95,8 @@
     "accessions/specimen_permissions.py",
     "accounts/kept.py",
     "accessions/tests/specimens/test_derived_forms.py",
+    "accessions/specimen_wording.py",
+    "accessions/tests/test_derived_form_languages.py",
     "results/findings.py",
     "results/tests/test_findings.py",
     "accessions/pool_rules.py"

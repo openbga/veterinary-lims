@@ -7,6 +7,7 @@ A missing identification is an explicit pending state, independent of local term
 from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 
 from accessions.specimen_models import DerivedKind, Specimen
 from catalog.models import ResultKind
@@ -21,6 +22,8 @@ UNKNOWN = "Choose an existing reference on this order's specimen."
 AMOUNT_NEEDED = "Give the supplied amount for each referenced finding."
 NOT_OFFERED = "Choose an active value from this field's list."
 CHANGED = "This local code changed. Check the value and save again."
+# Worded on the derived specimen's form (core.language).
+KIND_IN_USE = gettext_noop("A current result refers to this record. Keep its kind.")
 FIELDS = ("amount", "identification")
 
 
@@ -48,7 +51,7 @@ def keep_reference_kind(specimen, previous):
             order__specimen_id=specimen.parent_id, findings__contains=[{"specimen": specimen.pk}]
         ).exists()
     ):
-        raise ValidationError({"kind": "A current result refers to this record. Keep its kind."})
+        raise ValidationError({"kind": KIND_IN_USE})
 
 
 def _key(value):

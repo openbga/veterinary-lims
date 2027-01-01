@@ -193,6 +193,27 @@ def test_a_type_retired_while_the_form_is_open_is_refused_with_the_typing_kept(
 
 
 @pytest.mark.django_db
+def test_a_type_renamed_while_the_form_is_open_is_named_as_written(
+    client, cs, sup, subject, serum, urls
+):
+    client.force_login(cs)
+    token = shown(client, urls["add"])
+    update_specimen_type(
+        actor=sup,
+        specimen_type_id=serum.pk,
+        expected_revision=serum.revision,
+        reason="Use the revised name.",
+        name="Serum 50% (2 mL)",
+    )
+    response = client.post(urls["add"], add_data(subject, serum, token))
+    assert response.status_code == 200
+    assert (
+        "This specimen type is now called Serum 50% (2 mL). "
+        "Check the choice and save again; nothing was saved."
+    ) in response.content.decode()
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("token", ["", "forged", "e30:1abc:def"])
 def test_a_missing_or_forged_claim_saves_nothing(client, cs, subject, serum, urls, token):
     client.force_login(cs)

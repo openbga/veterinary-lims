@@ -10,6 +10,7 @@ accepted while it has children. The database enforces this even for writes outsi
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext_noop
 
 from accounts.acting import holding
 from catalog.models import SpecimenType
@@ -25,9 +26,13 @@ from .registry import Registry
 from .specimen_models import DerivedKind, Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 
-PARENT_INELIGIBLE = "Choose an accepted specimen or a specimen made from one."
+# What the forms show is marked: they are in the person's language (accessions.derived_forms).
+PARENT_INELIGIBLE = gettext_noop("Choose an accepted specimen or a specimen made from one.")
 DERIVED_ONLY = "Choose a specimen made from another specimen."
-CODE_TOO_LONG = "This parent's next specimen identifier exceeds the supported length."
+CODE_TOO_LONG = gettext_noop("This parent's next specimen identifier exceeds the supported length.")
+BEFORE_PARENT = gettext_noop("The parent was made on %(day)s.")
+BEFORE_RECEIPT = gettext_noop("The accession was received on %(day)s.")
+AFTER_CHILD = gettext_noop("%(specimen)s was made from this specimen on %(day)s.")
 _kind_checks = Registry()
 
 
@@ -44,10 +49,14 @@ def _set_details(specimen, parent, *, kind, made_on, specimen_type, type_shown):
     if day > laboratory_today():
         raise ValidationError({"made_on": specimens.COLLECTED_IN_FUTURE})
     if parent.made_on is not None and day < parent.made_on:
-        raise ValidationError({"made_on": f"The parent was made on {parent.made_on}."})
+        raise ValidationError(
+            {"made_on": ValidationError(BEFORE_PARENT, params={"day": parent.made_on})}
+        )
     received = laboratory_date(parent.accession.received_at)
     if day < received:
-        raise ValidationError({"made_on": f"The accession was received on {received}."})
+        raise ValidationError(
+            {"made_on": ValidationError(BEFORE_RECEIPT, params={"day": received})}
+        )
     specimen.made_on = day
     type_id = specimens._key(specimen_type, "specimen_type", SpecimenType)
     if type_id is None:
@@ -59,9 +68,7 @@ def _set_details(specimen, parent, *, kind, made_on, specimen_type, type_shown):
         type_id, shown=shown, stored=specimen.specimen_type_id
     )
     if specimen.specimen_type.name != shown:
-        raise ValidationError(
-            {"specimen_type": specimens.TYPE_RENAMED.format(name=specimen.specimen_type.name)}
-        )
+        raise ValidationError({"specimen_type": specimens.type_renamed(specimen.specimen_type)})
 
 
 def _audited(specimen, parent):
@@ -196,12 +203,12 @@ def correct_derived_specimen(
                 .first()
             )
             if earlier is not None:
-                raise ValidationError(
-                    {
-                        "made_on": f"{earlier.display_code} was made from this specimen "
-                        f"on {earlier.made_on}."
-                    }
-                )
+                named = {
+                    "specimen": earlier.display_code,
+                    "day": earlier.made_on,
+                    "child": earlier,  # for the form, which words its code
+                }
+                raise ValidationError({"made_on": ValidationError(AFTER_CHILD, params=named)})
         refuse_change_with_orders(
             specimen, stored_subject=before["subject"], stored_type=before["specimen_type"]
         )

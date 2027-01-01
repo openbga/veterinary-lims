@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:22-0500\n"
+"POT-Creation-Date: 2026-12-31 20:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -118,8 +118,87 @@ msgstr[5] "%(count)s قسم بلا أوامر مفتوحة"
 msgid "You lead no section, so every section is shown."
 msgstr "أنت لا تقود أي قسم، لذلك تُعرض كل الأقسام."
 
+msgid "Choose an accepted specimen or a specimen made from one."
+msgstr "اختر عينة مقبولة أو عينة محضَّرة من عينة مقبولة."
+
+msgid "This parent's next specimen identifier exceeds the supported length."
+msgstr "معرّف العينة التالي لهذه العينة المصدر يتجاوز الطول المسموح به."
+
+#, python-format
+msgid "The parent was made on %(day)s."
+msgstr "حُضّرت العينة المصدر في %(day)s."
+
+#, python-format
+msgid "The accession was received on %(day)s."
+msgstr "استُلم سجل الاستقبال في %(day)s."
+
+#, python-format
+msgid "%(specimen)s was made from this specimen on %(day)s."
+msgstr "حُضّرت %(specimen)s من هذه العينة في %(day)s."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgid "Choose a specimen type offered on this form."
+msgstr "اختر نوع عينة من الأنواع المعروضة في هذا النموذج."
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(متوقف)"
+
+msgctxt "derived specimen"
+msgid "Kind"
+msgstr "نوع التحضير"
+
+msgid "Choose what was made"
+msgstr "اختر ما تم تحضيره"
+
+msgid "Specimen type"
+msgstr "نوع العينة"
+
+msgid "Choose the specimen type"
+msgstr "اختر نوع العينة"
+
+msgid "Choose the type of the material made. Tests are offered for this type."
+msgstr "اختر نوع المادة المحضَّرة. تُعرض الفحوصات المتاحة لهذا النوع."
+
+msgid "Date made"
+msgstr "تاريخ التحضير"
+
+msgid "Reason for correction"
+msgstr "سبب التصحيح"
+
+msgid "Preparation"
+msgstr "التحضير"
+
+msgid "Change record"
+msgstr "توثيق التغيير"
+
+msgid "Check the wording and choose the specimen type again after sign-in."
+msgstr "بعد تسجيل الدخول، تحقق من الاسم واختر نوع العينة مرة أخرى."
+
+msgid "The parent changed. Check the parent and choose the specimen type again."
+msgstr "تغيّرت بيانات العينة المصدر. تحقق منها واختر نوع العينة مرة أخرى."
+
 msgid "Select a parent accepted for testing."
 msgstr "اختر عينة مصدر مقبولة للفحص."
+
+msgid "Correct derived specimen"
+msgstr "تصحيح العينة المشتقة"
+
+msgid "Add derived specimen"
+msgstr "إضافة عينة مشتقة"
+
+msgid "Save corrections"
+msgstr "حفظ التصحيحات"
+
+msgid "Record derived specimen"
+msgstr "تسجيل العينة المشتقة"
+
+msgid "Accessions"
+msgstr "سجلات الاستقبال"
 
 msgid "Any status"
 msgstr "أي حالة"
@@ -193,11 +272,25 @@ msgstr "سجل الاستقبال أو العينة أو الحيوان أو ا�
 msgid "This accession is cancelled. It takes no new order, and its orders are kept as they were."
 msgstr "سجل الاستقبال هذا ملغى. لا يقبل أمر فحص جديدًا، وتبقى أوامر الفحص فيه كما كانت."
 
+#, python-format
+msgid "Tests are ordered on this specimen (%(names)s). Cancel them before rejecting it or changing its type, animal or group."
+msgstr "طُلبت فحوصات على هذه العينة (%(names)s). ألغِها قبل رفض العينة أو تغيير نوعها أو حيوانها أو مجموعتها."
+
+#, python-format
+msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
+msgstr "رُوجعت نتائج فحوصات هذه العينة (%(names)s): لا تتغير إلا من خلال تعديل للتقرير، لذلك لا تُرفض العينة ويبقى نوعها وحيوانها أو مجموعتها كما هي."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "صدر تقرير لسجل الاستقبال هذا. لم يعد ممكنًا تغيير سجلات العينات المجمَّعة فيه."
 
+msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
+msgstr "هذه العينة حاليًا من مكونات عينة مجمَّعة. يجب أن تحتفظ بحيوانها ونوعها وصلاحيتها للفحص."
+
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "لأحد أوامر الفحص على هذه العينة المجمَّعة نتائج. لم يعد ممكنًا تغيير مكوناتها."
+
+msgid "This page is out of date. Reload it, check your choices and save again."
+msgstr "هذه الصفحة لم تعد محدّثة. أعد تحميلها وتحقق من اختياراتك واحفظ مرة أخرى."
 
 msgid "Yes"
 msgstr "نعم"
@@ -249,9 +342,6 @@ msgstr "اتُّخذ القرار بشأن هذه العينة من قبل. صح
 
 msgid "Corrections recorded with their reason."
 msgstr "سُجّلت التصحيحات مع سببها."
-
-msgid "Accessions"
-msgstr "سجلات الاستقبال"
 
 msgid "No coolant (ambient)"
 msgstr "بلا تبريد (درجة حرارة المحيط)"
@@ -308,22 +398,12 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "مستخلص حمض نووي"
 
-msgctxt "derived specimen"
-msgid "Kind"
-msgstr "نوع التحضير"
-
-msgid "Date made"
-msgstr "تاريخ التحضير"
-
 msgid "Animal"
 msgstr "الحيوان"
 
 msgctxt "animal group"
 msgid "Group"
 msgstr "المجموعة"
-
-msgid "Specimen type"
-msgstr "نوع العينة"
 
 msgid "Containers"
 msgstr "الأوعية"
@@ -418,8 +498,24 @@ msgstr[5] "قائمة المكونات {number} · عدد العينات: {count
 msgid "{kind} of {specimen}, made {day}. Specimen type: {type}."
 msgstr "{kind} من العينة {specimen}، بتاريخ {day}. نوع العينة: {type}."
 
+msgid "This specimen changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذه العينة. أعد تحميل الصفحة وراجع السجل الحالي."
+
 msgid "This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
 msgstr "سجل الاستقبال هذا ملغى. لا يقبل عينة جديدة، وتبقى عيناته كما كانت."
+
+msgid "Change at least one detail before saving."
+msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
+
+msgid "Choose an active specimen type."
+msgstr "اختر نوع عينة نشطًا."
+
+#, python-format
+msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
+msgstr "أصبح اسم نوع العينة هذا الآن %(name)s. تحقق من الاختيار واحفظ مرة أخرى؛ لم يُحفظ شيء."
+
+msgid "This day has not come yet."
+msgstr "لم يحِن هذا اليوم بعد."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "كان تغيير آخر على هذه السجلات قيد الحفظ في اللحظة نفسها. لم يُحفظ شيء؛ تم الاحتفاظ بما كتبته. احفظ مرة أخرى."
@@ -564,23 +660,34 @@ msgid "Pool %(number)s"
 msgstr "عينة مجمَّعة %(number)s"
 
 #, python-format
+msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
+msgstr "العينة المشتقة <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
+
+#, python-format
+msgid "Parent specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s."
+msgstr "العينة المصدر <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s."
+
+msgid "Current specimen details"
+msgstr "بيانات العينة الحالية"
+
+msgid "Specimen identifier"
+msgstr "معرّف العينة"
+
+msgid "Receipt decision"
+msgstr "قرار الاستلام"
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "سجل الاستقبال <span class=\"vr-id\">%(number)s</span>"
 
 msgid "Print labels"
 msgstr "طباعة الملصقات"
 
-msgid "Correct derived specimen"
-msgstr "تصحيح العينة المشتقة"
-
 msgid "Correct specimen"
 msgstr "تصحيح العينة"
 
 msgid "Record decision"
 msgstr "تسجيل القرار"
-
-msgid "Add derived specimen"
-msgstr "إضافة عينة مشتقة"
 
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
@@ -592,15 +699,8 @@ msgstr "لا تُجرى فحوص على هذه العينة قبل قبولها.
 msgid "Specimen"
 msgstr "العينة"
 
-msgid "Specimen identifier"
-msgstr "معرّف العينة"
-
 msgid "External pool identifier"
 msgstr "المعرّف الخارجي للعينة المجمَّعة"
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "(متوقف)"
 
 msgid "Receipt decision of source"
 msgstr "قرار استلام العينة المصدر"
@@ -632,9 +732,6 @@ msgstr "عند الوصول"
 msgctxt "container problem"
 msgid "None"
 msgstr "لا توجد"
-
-msgid "Receipt decision"
-msgstr "قرار الاستلام"
 
 msgctxt "column"
 msgid "Decided"
@@ -1647,9 +1744,6 @@ msgstr "النوع الحيواني"
 msgid "Sex values"
 msgstr "خيارات الجنس"
 
-msgid "Change record"
-msgstr "توثيق التغيير"
-
 msgid "Common name"
 msgstr "الاسم الشائع"
 
@@ -2007,9 +2101,6 @@ msgstr "تغيّرت بيانات هذا النوع. أعد تحميل الصف�
 msgid "This breed changed. Reload and review the current record."
 msgstr "تغيّرت بيانات هذه السلالة. أعد تحميل الصفحة وراجع السجل الحالي."
 
-msgid "Change at least one detail before saving."
-msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
-
 msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
 msgstr "هذا النوع متوقف. أعد تنشيطه قبل إضافة سلالاته أو إعادة تنشيطها."
 
@@ -2030,9 +2121,6 @@ msgstr "سجّل اسم المالك فقط لحيوان تعالجه عيادة
 
 msgid "Choose an active breed of the animal's species."
 msgstr "اختر سلالة نشطة من النوع الحيواني نفسه."
-
-msgid "This day has not come yet."
-msgstr "لم يحِن هذا اليوم بعد."
 
 msgid "Give the estimated age as a number."
 msgstr "أدخل العمر التقديري كرقم."
@@ -4933,11 +5021,6 @@ msgstr "هذه الصفحة لم تعد محدّثة. أعد تحميلها وت
 msgid "Choose a system from the list."
 msgstr "اختر نظامًا من القائمة."
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first} {second}"
-
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "كما يكتبه النظام الآخر تمامًا، بحروفه وأرقامه وعلامات ترقيمه."
 
@@ -4957,9 +5040,6 @@ msgstr "النظام الذي يعطي هذا الرقم، مع بيان أيّ 
 
 msgid "Identifier of another system"
 msgstr "معرّف من نظام آخر"
-
-msgid "Reason for correction"
-msgstr "سبب التصحيح"
 
 msgid "Reason for ending"
 msgstr "سبب الإنهاء"
@@ -6554,6 +6634,9 @@ msgstr "أقدم تحديد كنتيجة حرجة:"
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "لا اتصال مسجَّل"
+
+msgid "A current result refers to this record. Keep its kind."
+msgstr "تشير نتيجة حالية إلى هذا السجل. أبقِ نوع تحضيره كما هو."
 
 msgid "Not entered"
 msgstr "لم تُدخل"

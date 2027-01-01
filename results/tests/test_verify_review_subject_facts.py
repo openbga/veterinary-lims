@@ -280,7 +280,7 @@ def test_existing_specimen_rules_already_prevent_moving_tested_material_to_anoth
         assert "Other specimens were made from this one" in refused.value.messages[0]
     else:
         message = SPECIMEN_HAS_REVIEWED if state == "reviewed" else SPECIMEN_HAS_ORDERS
-        assert refused.value.messages == [message.format(names=order.test_code)]
+        assert refused.value.messages == [message % {"names": order.test_code}]
     root.refresh_from_db()
     assert root.subject_id == tested.pk
 
