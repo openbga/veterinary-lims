@@ -677,7 +677,10 @@ components provide the following behaviors.
   Use the sheet for a phone choice, and the shared form dialog (section 7) for editing a record.
 - Navigation and the primary action are within thumb reach. Staff pages have a bottom thumb bar
   with Menu (the navigation drawer) and Find (client organizations); the page's one `.btn-primary` in
-  `page_actions` sits at its right end. Keep exactly one primary action per page. The client
+  `page_actions` sits at its end. Its label wraps in the room that `--vr-thumbbar-nav-width`
+  leaves beside Menu and Find and never covers them. Measure that token again when a translation
+  of either word changes or a language is added (`e2e/test_phone_main_button.py`). Keep exactly
+  one primary action per page. The client
   portal's navigation moves to the bottom edge. Form dialogs fill the screen with their action
   row fixed at the bottom.
 - Touch targets measure at least 44 px (`--vr-touch-target`). On phones and touch screens the
