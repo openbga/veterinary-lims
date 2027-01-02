@@ -435,6 +435,7 @@
   --vr-topbar-height: 3.5rem;
   --vr-touch-target: 2.75rem; /* 44px: the least a touch control measures on phones */
   --vr-thumbbar-height: 4rem; /* the phone bottom bar, without the device's safe area */
+  --vr-thumbbar-nav-width: 8.25rem; /* Menu and Find in it, in the language whose words are longest */
   --vr-sheet-max-height: 85vh; /* a bottom sheet leaves the top of the page in view */
   --vr-sidenav-width: 15rem;
   --vr-sidenav-rail-width: 4.25rem; /* the collapsed sidebar: icons only */
@@ -6539,6 +6540,10 @@ details.card:not([open]) > summary.card-header {
     inset-inline-end: var(--vr-space-3);
     bottom: calc(var(--vr-space-2) + (var(--vr-thumbbar-height) - var(--vr-space-4) - var(--vr-touch-target)) / 2 + env(safe-area-inset-bottom));
     z-index: calc(var(--vr-z-topbar) + 1);
+    /* A long label wraps beside Menu and Find; it never covers them. */
+    max-width: calc(100% - var(--vr-thumbbar-nav-width) - 2 * var(--vr-space-3) - var(--vr-space-2));
+    --bs-btn-padding-y: var(--vr-space-0-5);
+    white-space: normal;
   }
 
   /* The thumb bar holds the menu button on phones. */

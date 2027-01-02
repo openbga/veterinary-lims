@@ -4,6 +4,18 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
+## January 2027 (2027-01-02)
+
+### Medium impact
+
+- **Fixed:** Find stays in reach beside a long button on a phone (2027-01-02, Dashboard)
+
+  On a phone, a page's main button could cover part or all of **Find** in the bar at the bottom of the screen, so that a
+  tap opened the wrong page. It happened where the button's words are long, mostly in French, Spanish, Portuguese,
+  Indonesian and Urdu: for example **New order hold** on Holds and **Add derived specimen** on a specimen's page.
+
+  A long button now wraps its words onto more lines and leaves **Menu** and **Find** free.
+
 ## December 2026 (2026-12-08 to 2026-12-31)
 
 ### High impact
