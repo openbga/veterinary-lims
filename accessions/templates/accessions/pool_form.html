@@ -1,8 +1,16 @@
 {% extends "core/record_form.html" %}
-{% load ui %}
-{% comment %}Record the external identity and ordered members, or correct only the list.{% endcomment %}
+{% load i18n interface_language ui %}
+{% comment %}
+Record the external identity and ordered members of a pool, or correct only the list:
+core/record_form.html with the accession, and the pool's specimen when correcting (worded by
+accessions.specimen_wording).
+The page is translated (core.language), so <main> says it is in the person's language: identifiers,
+species and specimen types stay as recorded, each set apart so that it keeps its order right to
+left.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block content %}
-<p class="vr-muted">Accession <span class="vr-id">{{ accession.number }}</span>{% if specimen %}, pool <span class="vr-id vr-id-wrap">{{ specimen.subject.number }}</span> ({{ specimen.display_code }}). Each correction keeps the earlier list and its reason.{% else %}. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole.{% endif %}</p>
-{% if not form.fields.members.choices %}{% notice tone="hold" label="No eligible specimens" %}This accession has no eligible individual specimens to list.{% endnotice %}{% endif %}
+<p class="vr-muted">{% if specimen %}{% blocktranslate with number=accession.number pool=specimen.subject.number specimen=specimen.name %}Accession <span class="vr-id">{{ number }}</span>, pool <span class="vr-id vr-id-wrap vr-id-whole">{{ pool }}</span> (<span class="vr-id vr-id-wrap vr-id-whole">{{ specimen }}</span>). Each correction keeps the earlier list and its reason.{% endblocktranslate %}{% else %}{% blocktranslate with number=accession.number %}Accession <span class="vr-id">{{ number }}</span>. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole.{% endblocktranslate %}{% endif %}</p>
+{% if not form.fields.members.choices %}{% translate "No eligible specimens" as label %}{% notice tone="hold" label=label %}{% translate "This accession has no eligible individual specimens to list." %}{% endnotice %}{% endif %}
 {{ block.super }}
 {% endblock %}

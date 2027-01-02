@@ -88,7 +88,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, facts, receipt decision, orders, lineage, buttons, notices, messages and what its history says happened. Names, identifiers, specimen types, tests, reasons for rejecting and every text staff write stay as entered. The forms for its external identifiers, and those that decide, correct or derive a specimen, are in that language too. The accession’s and an order’s own pages, and the form that orders tests, are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, facts, receipt decision, orders, lineage, buttons, notices, messages and what its history says happened. Names, identifiers, specimen types, tests, reasons for rejecting and every text staff write stay as entered. The forms for its external identifiers, and those that decide, correct or derive a specimen or correct a pool’s members, are in that language too. The accession’s and an order’s own pages, and the form that orders tests, are still in English."
         }
       ]
     },

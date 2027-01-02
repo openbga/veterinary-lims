@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:39-0500\n"
+"POT-Creation-Date: 2027-01-02 07:51-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -271,11 +271,66 @@ msgstr "Hasil %(names)s sudah ditinjau: data yang menjadi dasar penilaiannya (ha
 msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
 msgstr "Spesimen ini tetap memakai hewan yang disebut pada pesanan resminya yang dibatalkan. Catat spesimen terpisah untuk hewan lain."
 
+msgid "Member specimens"
+msgstr "Spesimen anggota"
+
+msgid "Choose the specimen identifiers in the order on the external record. Each must belong to a different animal of the same species."
+msgstr "Pilih pengenal spesimen sesuai urutan pada catatan eksternal. Setiap spesimen harus berasal dari hewan yang berbeda tetapi satu spesies."
+
+msgid "Choose a listed specimen from this accession."
+msgstr "Pilih spesimen aksesi ini dari daftar."
+
+msgid "Existing pool"
+msgstr "Pool yang sudah ada"
+
+msgid "External pool identifier"
+msgstr "Pengenal eksternal pool"
+
+msgid "Copy the identifier from the record. It stays fixed on this accession."
+msgstr "Salin pengenal dari catatan eksternal. Pada aksesi ini pengenal itu tidak dapat diubah lagi."
+
+msgid "Copy the recorded receipt decision."
+msgstr "Salin keputusan penerimaan yang tercatat."
+
+msgid "Pool membership"
+msgstr "Anggota pool"
+
+msgid "Use up to 60 printable characters with at least one letter or digit."
+msgstr "Gunakan paling banyak 60 karakter yang dapat dicetak, dengan setidaknya satu huruf atau angka."
+
+msgid "This pool identifier is already on the accession."
+msgstr "Pengenal pool ini sudah ada pada aksesi."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "Aksesi ini memiliki laporan yang sudah dirilis. Catatan pool-nya tidak dapat diubah lagi."
 
+msgid "A final report has been released. No new pool can be recorded on this accession."
+msgstr "Laporan final sudah dirilis. Pool baru tidak dapat dicatat lagi pada aksesi ini."
+
 msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
 msgstr "Spesimen ini saat ini menjadi anggota pool. Hewan, jenis, dan kelayakannya untuk pengujian harus tetap."
+
+#, python-format
+msgid "The following tests have no recorded pool limit or allow fewer members than this record lists: %(names)s."
+msgstr "Tes berikut tidak memiliki batas pool yang tercatat atau mengizinkan anggota lebih sedikit daripada yang tercantum dalam catatan ini: %(names)s."
+
+msgid "Record pool"
+msgstr "Catat pool"
+
+msgid "Correct pool membership"
+msgstr "Koreksi anggota pool"
+
+msgid "Save correction"
+msgstr "Simpan koreksi"
+
+msgid "The accession or its specimens changed. Check the current membership and save again."
+msgstr "Aksesi atau spesimennya telah berubah. Periksa anggota pool saat ini, lalu simpan lagi."
+
+msgid "Choose eligible specimens of different animals of one species on this accession."
+msgstr "Pilih spesimen yang memenuhi syarat dari hewan-hewan yang berbeda tetapi satu spesies pada aksesi ini."
+
+msgid "Change the membership or its order before saving."
+msgstr "Ubah anggota pool atau urutannya sebelum menyimpan."
 
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "Sebuah order pada pool ini sudah memiliki hasil. Anggotanya tidak dapat diubah lagi."
@@ -598,6 +653,11 @@ msgstr "{specimen}: {decision}."
 msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "Tabung %(reference)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -746,11 +806,6 @@ msgstr "Pengirim"
 msgid "(demonstration)"
 msgstr "(demonstrasi)"
 
-#, python-format
-msgctxt "receipt"
-msgid "Tube %(reference)s"
-msgstr "Tabung %(reference)s"
-
 msgid "Laboratory indicators"
 msgstr "Indikator laboratorium"
 
@@ -825,6 +880,20 @@ msgid "Specimen identifier"
 msgstr "Pengenal spesimen"
 
 #, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Each correction keeps the earlier list and its reason."
+msgstr "Aksesi <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Setiap koreksi menyimpan daftar sebelumnya dan alasannya."
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole."
+msgstr "Aksesi <span class=\"vr-id\">%(number)s</span>. Catat pool yang sudah ada dari daftar anggota yang diterima. Hasilnya berlaku untuk pool secara keseluruhan."
+
+msgid "No eligible specimens"
+msgstr "Tidak ada spesimen yang memenuhi syarat"
+
+msgid "This accession has no eligible individual specimens to list."
+msgstr "Aksesi ini tidak memiliki spesimen individual yang memenuhi syarat untuk ditampilkan."
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "Aksesi <span class=\"vr-id\">%(number)s</span>"
 
@@ -841,9 +910,6 @@ msgstr "Spesimen ini tidak dapat diuji. Laporan mencantumkannya beserta alasanny
 msgid "This specimen takes no tests until it is accepted."
 msgstr "Spesimen ini tidak dapat diuji sebelum diterima."
 
-msgid "External pool identifier"
-msgstr "Pengenal eksternal pool"
-
 msgid "Receipt decision of source"
 msgstr "Keputusan penerimaan spesimen asal"
 
@@ -853,12 +919,6 @@ msgstr "(dari aksesi)"
 
 msgid "Recorded by"
 msgstr "Dicatat oleh"
-
-msgid "Pool membership"
-msgstr "Anggota pool"
-
-msgid "Correct pool membership"
-msgstr "Koreksi anggota pool"
 
 #, python-format
 msgid "Membership %(number)s (current)"
@@ -9310,6 +9370,9 @@ msgstr[0] "%(days)s hari kerja"
 
 msgid "Accession, specimen or test"
 msgstr "Aksesi, spesimen, atau tes"
+
+#~ msgid "A reason is required."
+#~ msgstr "Alasan wajib diisi."
 
 #~ msgctxt "confirm the animal"
 #~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."

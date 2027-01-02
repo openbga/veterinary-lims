@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:39-0500\n"
+"POT-Creation-Date: 2027-01-02 07:51-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -273,11 +273,66 @@ msgstr "%(names)s کے نتائج کا جائزہ ہو چکا ہے: جن معل�
 msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
 msgstr "یہ نمونہ اسی جانور کا رہے گا جس کا نام اس کے منسوخ شدہ سرکاری آرڈر پر ہے۔ کسی اور جانور کے لیے الگ نمونہ درج کریں۔"
 
+msgid "Member specimens"
+msgstr "شامل نمونے"
+
+msgid "Choose the specimen identifiers in the order on the external record. Each must belong to a different animal of the same species."
+msgstr "نمونوں کے شناخت کنندہ بیرونی ریکارڈ کی ترتیب سے منتخب کریں۔ ہر نمونہ ایک ہی نوع کے الگ جانور کا ہونا چاہیے۔"
+
+msgid "Choose a listed specimen from this accession."
+msgstr "فہرست میں سے اس اکسیشن کا کوئی نمونہ منتخب کریں۔"
+
+msgid "Existing pool"
+msgstr "پہلے سے موجود پول"
+
+msgid "External pool identifier"
+msgstr "پول کا بیرونی شناخت کنندہ"
+
+msgid "Copy the identifier from the record. It stays fixed on this accession."
+msgstr "بیرونی ریکارڈ سے شناخت کنندہ نقل کریں۔ اس اکسیشن پر یہ بعد میں تبدیل نہیں ہو سکتا۔"
+
+msgid "Copy the recorded receipt decision."
+msgstr "وصولی کا درج شدہ فیصلہ نقل کریں۔"
+
+msgid "Pool membership"
+msgstr "پول میں شامل نمونے"
+
+msgid "Use up to 60 printable characters with at least one letter or digit."
+msgstr "زیادہ سے زیادہ 60 قابلِ طباعت حروف یا علامتیں استعمال کریں، جن میں کم از کم ایک حرف یا ہندسہ ہو۔"
+
+msgid "This pool identifier is already on the accession."
+msgstr "پول کا یہ شناخت کنندہ اکسیشن پر پہلے سے موجود ہے۔"
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "اس اکسیشن کی رپورٹ جاری ہو چکی ہے۔ اس کے پول کے ریکارڈ اب تبدیل نہیں ہو سکتے۔"
 
+msgid "A final report has been released. No new pool can be recorded on this accession."
+msgstr "حتمی رپورٹ جاری ہو چکی ہے۔ اس اکسیشن پر اب کوئی نیا پول درج نہیں ہو سکتا۔"
+
 msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
 msgstr "یہ نمونہ اس وقت ایک پول میں شامل ہے۔ اس کا جانور، قسم اور ٹیسٹ کے لیے اہلیت برقرار رہنی چاہیے۔"
+
+#, python-format
+msgid "The following tests have no recorded pool limit or allow fewer members than this record lists: %(names)s."
+msgstr "درج ذیل ٹیسٹوں کے لیے پول کی حد درج نہیں، یا وہ اس ریکارڈ میں درج نمونوں سے کم کی اجازت دیتے ہیں: %(names)s۔"
+
+msgid "Record pool"
+msgstr "پول درج کریں"
+
+msgid "Correct pool membership"
+msgstr "پول میں شامل نمونے درست کریں"
+
+msgid "Save correction"
+msgstr "درستی محفوظ کریں"
+
+msgid "The accession or its specimens changed. Check the current membership and save again."
+msgstr "اکسیشن یا اس کے نمونوں میں تبدیلی ہو چکی ہے۔ پول میں اس وقت شامل نمونے دیکھ لیں اور دوبارہ محفوظ کریں۔"
+
+msgid "Choose eligible specimens of different animals of one species on this accession."
+msgstr "اس اکسیشن پر ایک ہی نوع کے مختلف جانوروں کے اہل نمونے منتخب کریں۔"
+
+msgid "Change the membership or its order before saving."
+msgstr "محفوظ کرنے سے پہلے پول میں شامل نمونے یا ان کی ترتیب تبدیل کریں۔"
 
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "اس پول کے ایک آرڈر کے نتائج موجود ہیں۔ اس میں شامل نمونے اب تبدیل نہیں ہو سکتے۔"
@@ -600,6 +655,11 @@ msgstr "{specimen}: {decision}۔"
 msgid "Pool %(number)s"
 msgstr "پول %(number)s"
 
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "ٹیوب %(reference)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -749,11 +809,6 @@ msgstr "بھیجنے والا"
 msgid "(demonstration)"
 msgstr "(ڈیمو)"
 
-#, python-format
-msgctxt "receipt"
-msgid "Tube %(reference)s"
-msgstr "ٹیوب %(reference)s"
-
 msgid "Laboratory indicators"
 msgstr "لیبارٹری کے اشاریے"
 
@@ -828,6 +883,20 @@ msgid "Specimen identifier"
 msgstr "نمونے کا شناخت کنندہ"
 
 #, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Each correction keeps the earlier list and its reason."
+msgstr "اکسیشن <span class=\"vr-id\">%(number)s</span>، پول <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>)۔ ہر درستی کے ساتھ پچھلی فہرست اور درستی کی وجہ محفوظ رہتی ہے۔"
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole."
+msgstr "اکسیشن <span class=\"vr-id\">%(number)s</span>۔ موصولہ فہرست کے مطابق پہلے سے موجود پول درج کریں۔ اس کے نتائج پورے پول کے ہوتے ہیں۔"
+
+msgid "No eligible specimens"
+msgstr "کوئی اہل نمونہ نہیں"
+
+msgid "This accession has no eligible individual specimens to list."
+msgstr "اس اکسیشن پر دکھانے کے لیے کوئی اہل انفرادی نمونہ نہیں۔"
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "اکسیشن <span class=\"vr-id\">%(number)s</span>"
 
@@ -844,9 +913,6 @@ msgstr "اس نمونے پر کوئی ٹیسٹ نہیں ہو سکتا۔ رپور
 msgid "This specimen takes no tests until it is accepted."
 msgstr "قبول ہونے تک اس نمونے پر کوئی ٹیسٹ نہیں ہو سکتا۔"
 
-msgid "External pool identifier"
-msgstr "پول کا بیرونی شناخت کنندہ"
-
 msgid "Receipt decision of source"
 msgstr "ماخذ نمونے کی وصولی کا فیصلہ"
 
@@ -856,12 +922,6 @@ msgstr "(اکسیشن کی تاریخ)"
 
 msgid "Recorded by"
 msgstr "درج کنندہ"
-
-msgid "Pool membership"
-msgstr "پول میں شامل نمونے"
-
-msgid "Correct pool membership"
-msgstr "پول میں شامل نمونے درست کریں"
 
 #, python-format
 msgid "Membership %(number)s (current)"
@@ -9389,6 +9449,9 @@ msgstr[1] "%(days)s کام کے دن"
 
 msgid "Accession, specimen or test"
 msgstr "اکسیشن، نمونہ یا ٹیسٹ"
+
+#~ msgid "A reason is required."
+#~ msgstr "وجہ لازمی ہے۔"
 
 #~ msgctxt "confirm the animal"
 #~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."

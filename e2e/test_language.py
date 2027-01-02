@@ -542,6 +542,128 @@ def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_a_pool_recorded_and_corrected_in_arabic(page: Page, demo, view):
+    """Client services records a pool from an accession's page and corrects its members' order, in
+    forms that are in Arabic and say what they refuse. The members keep the order chosen and every
+    record reads as entered, on a phone too. On a narrow phone the forms fit in Spanish."""
+    from accessions.days import laboratory_today
+    from accessions.models import Specimen
+    from accessions.services import receive_accession
+    from accessions.tests.pool_fixtures import source_records
+    from accounts.models import User
+    from animals.models import Animal
+    from catalog.models import SpecimenType
+
+    staff = User.objects.get(username="demo_client_services")
+    dog = Animal.objects.filter(species__code="DOG", is_active=True).first()
+    other = Animal.objects.create(
+        number="AN-000914", client=dog.client, species=dog.species, sex="unknown"
+    )
+    accession = receive_accession(
+        actor=staff,
+        submitter_id=dog.client_id,
+        collected_on=laboratory_today(),
+        route="courier",
+        animals=[dog, other],
+    )
+    serum = SpecimenType.objects.get(name="Serum")
+    first, second = source_records(staff, accession, serum)
+    sign_in(page, "demo_client_services", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+
+    def in_form(title, *records):
+        """The form's dialog is in Arabic, fits the screen and keeps records in order."""
+        expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+        expect(dialog.locator("#vr-form-title")).to_have_text(title)
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        body = dialog.locator(".modal-body")
+        assert body.evaluate("el => el.scrollWidth <= el.clientWidth")
+        for record in records:
+            exact = re.compile(rf"^\s*{re.escape(record)}\s*$")
+            shown = dialog.locator("p .vr-id", has_text=exact)
+            expect(shown).to_be_visible()
+            drawn = shown.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    def chosen():
+        """The members as the field lists them: each reads left to right, as on its tube."""
+        items = dialog.locator("[name=members] ~ .ts-wrapper .item")
+        for item in items.all():
+            drawn = item.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+        return [re.search(r"\d\d-\d{6}-\d", text).group() for text in items.all_inner_texts()]
+
+    page.goto(f"/accessions/{accession.pk}/")
+    main.get_by_role("link", name="Record pool", exact=True).click()
+    in_form("تسجيل عينة مجمَّعة", accession.number)
+    members = field(dialog, "العينات المكوِّنة")
+    field(dialog, "المعرّف الخارجي للعينة المجمَّعة").fill("EXT-2026-A (pen 7)")
+    pick(members, value=[str(second.pk)])
+    pick(field(dialog, "نوع العينة"), label="\u2066Serum\u2069")
+    field(dialog, "الأوعية").fill("1")
+    pick(field(dialog, "التبريد عند الوصول"), value="none")
+    dialog.get_by_label("مقبولة", exact=True).check()
+    record = dialog.get_by_role("button", name="تسجيل عينة مجمَّعة", exact=True)
+    record.click()
+    refused = dialog.get_by_role("listitem").filter(has_text="اختر عينات صالحة للفحص")
+    expect(refused.first).to_be_visible()
+    in_form("تسجيل عينة مجمَّعة", accession.number)
+    pick(members, value=[str(first.pk)])
+    assert chosen() == [second.code, first.code]
+    record.click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("سُجّلت مكونات العينة المجمَّعة")
+    pool = Specimen.objects.get(subject__kind="pool", accession=accession)
+    expect(page).to_have_url(re.compile(rf"/specimens/{pool.pk}/$"))
+    listed = main.locator("section", has=page.locator("#pool-heading")).locator("ol").first
+    expect(listed.locator("li .vr-id")).to_have_text([second.code, first.code])
+
+    main.get_by_role("link", name="تصحيح مكونات العينة المجمَّعة", exact=True).click()
+    title = "تصحيح مكونات العينة المجمَّعة"
+    in_form(title, accession.number, "EXT-2026-A (pen 7)", pool.code)
+    assert chosen() == [second.code, first.code]
+    field(dialog, "سبب التصحيح").fill("Read the list again.")
+    save = dialog.get_by_role("button", name="حفظ التصحيح", exact=True)
+    save.click()
+    refused = dialog.get_by_role("listitem").filter(has_text="غيّر مكونات العينة المجمَّعة")
+    expect(refused.first).to_be_visible()
+    in_form(title, accession.number, "EXT-2026-A (pen 7)", pool.code)
+    members.press("Backspace")
+    members.press("Backspace")
+    pick(members, value=[str(first.pk), str(second.pk)])
+    assert chosen() == [first.code, second.code]
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(listed.locator("li .vr-id")).to_have_text([first.code, second.code])
+    expect(main.locator(".vr-history-item").first).to_contain_text("Read the list again.")
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.get_by_role("button", name="حفظ", exact=True).click()
+        expect(page).to_have_url(re.compile(r"/$"))
+        page.set_viewport_size({"width": 320, "height": 800})
+        for url, heading in (
+            (f"/accessions/{accession.pk}/pools/record/", "Registrar pool"),
+            (
+                f"/accessions/specimens/{pool.pk}/membership/correct/",
+                "Corregir la composición del pool",
+            ),
+        ):
+            page.goto(url)
+            expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+            expect(dialog.locator("#vr-form-title")).to_have_text(heading)
+            body = dialog.locator(".modal-body")
+            assert body.evaluate("el => el.scrollWidth <= el.clientWidth")
+    assert page.console_errors == []
+
+
 def test_receipt_decisions_at_the_bench_in_arabic(page: Page, demo, view):
     """A Technologist decides a waiting specimen and adds another at the bench in Arabic: the cards,
     the buttons and what the page confirms are in Arabic and every record keeps its order. On a

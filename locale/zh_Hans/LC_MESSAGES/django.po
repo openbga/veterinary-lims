@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:39-0500\n"
+"POT-Creation-Date: 2027-01-02 07:51-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -271,11 +271,66 @@ msgstr "%(names)s 的结果已审核：判断结果所依据的信息（采集�
 msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
 msgstr "此样本须保留其已取消的官方检测申请上所列的动物。请为其他动物另行记录样本。"
 
+msgid "Member specimens"
+msgstr "组成样本"
+
+msgid "Choose the specimen identifiers in the order on the external record. Each must belong to a different animal of the same species."
+msgstr "请按外部记录中的顺序选择样本标识符。每个样本必须来自同一物种的不同动物。"
+
+msgid "Choose a listed specimen from this accession."
+msgstr "请从列表中选择此样本登记的样本。"
+
+msgid "Existing pool"
+msgstr "现有混合样本"
+
+msgid "External pool identifier"
+msgstr "混合样本的外部标识符"
+
+msgid "Copy the identifier from the record. It stays fixed on this accession."
+msgstr "请照抄外部记录中的标识符。在此样本登记中，标识符之后不能再更改。"
+
+msgid "Copy the recorded receipt decision."
+msgstr "请照录已记录的接收决定。"
+
+msgid "Pool membership"
+msgstr "混合样本的组成"
+
+msgid "Use up to 60 printable characters with at least one letter or digit."
+msgstr "请使用不超过 60 个可打印字符，其中至少包含一个字母或数字。"
+
+msgid "This pool identifier is already on the accession."
+msgstr "样本登记中已有此混合样本标识符。"
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "此样本登记已有发布的报告。其混合样本记录不能再更改。"
 
+msgid "A final report has been released. No new pool can be recorded on this accession."
+msgstr "已发布最终报告。此样本登记不能再记录新的混合样本。"
+
 msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
 msgstr "此样本目前是混合样本的组成样本。其动物、类型和检测资格必须保持不变。"
+
+#, python-format
+msgid "The following tests have no recorded pool limit or allow fewer members than this record lists: %(names)s."
+msgstr "以下检测项目未记录混合样本的样本数上限，或允许的样本数少于此记录所列：%(names)s。"
+
+msgid "Record pool"
+msgstr "记录混合样本"
+
+msgid "Correct pool membership"
+msgstr "更正混合样本的组成"
+
+msgid "Save correction"
+msgstr "保存更正"
+
+msgid "The accession or its specimens changed. Check the current membership and save again."
+msgstr "样本登记或其样本已更改。请核对混合样本的当前组成，然后重新保存。"
+
+msgid "Choose eligible specimens of different animals of one species on this accession."
+msgstr "请选择此样本登记中同一物种不同动物的、符合条件的样本。"
+
+msgid "Change the membership or its order before saving."
+msgstr "请先更改混合样本的组成或顺序，然后再保存。"
 
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "此混合样本的一个检测单已有结果。其组成不能再更改。"
@@ -598,6 +653,11 @@ msgstr "{specimen}：{decision}。"
 msgid "Pool %(number)s"
 msgstr "混合样本 %(number)s"
 
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "试管 %(reference)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -746,11 +806,6 @@ msgstr "送检方"
 msgid "(demonstration)"
 msgstr "（演示）"
 
-#, python-format
-msgctxt "receipt"
-msgid "Tube %(reference)s"
-msgstr "试管 %(reference)s"
-
 msgid "Laboratory indicators"
 msgstr "实验室指标"
 
@@ -825,6 +880,20 @@ msgid "Specimen identifier"
 msgstr "样本标识符"
 
 #, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Each correction keeps the earlier list and its reason."
+msgstr "样本登记 <span class=\"vr-id\">%(number)s</span>，混合样本 <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>)。每次更正都会保留先前的列表和更正原因。"
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole."
+msgstr "样本登记 <span class=\"vr-id\">%(number)s</span>。请按收到的组成列表记录现有混合样本。其结果属于整个混合样本。"
+
+msgid "No eligible specimens"
+msgstr "没有符合条件的样本"
+
+msgid "This accession has no eligible individual specimens to list."
+msgstr "此样本登记没有可列出的符合条件的单个样本。"
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "样本登记 <span class=\"vr-id\">%(number)s</span>"
 
@@ -841,9 +910,6 @@ msgstr "此样本不能进行检测。报告会列出此样本及原因：<bdi>%
 msgid "This specimen takes no tests until it is accepted."
 msgstr "此样本在被接受之前不能进行检测。"
 
-msgid "External pool identifier"
-msgstr "混合样本的外部标识符"
-
 msgid "Receipt decision of source"
 msgstr "来源样本的接收决定"
 
@@ -853,12 +919,6 @@ msgstr "（样本登记的日期）"
 
 msgid "Recorded by"
 msgstr "记录人"
-
-msgid "Pool membership"
-msgstr "混合样本的组成"
-
-msgid "Correct pool membership"
-msgstr "更正混合样本的组成"
 
 #, python-format
 msgid "Membership %(number)s (current)"
@@ -9310,6 +9370,9 @@ msgstr[0] "%(days)s 个工作日"
 
 msgid "Accession, specimen or test"
 msgstr "样本登记、样本或检测项目"
+
+#~ msgid "A reason is required."
+#~ msgstr "必须填写原因。"
 
 #~ msgctxt "confirm the animal"
 #~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."

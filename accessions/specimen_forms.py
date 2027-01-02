@@ -11,8 +11,8 @@ by the service with what was typed kept; a page drawn afresh offers only active 
 specimen's own.
 
 The specimen forms are in the person's language (core.language): animals, specimen types, rejection
-reasons and what staff wrote stay as recorded, each set apart where markup cannot do it. The form
-that records a pool (accessions.pool_forms) and those of the rejection reasons are in English.
+reasons and what staff wrote stay as recorded, each set apart where markup cannot do it. The forms
+of the rejection reasons are in English.
 """
 
 import datetime
