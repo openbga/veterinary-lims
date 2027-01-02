@@ -275,7 +275,7 @@ msgid "Member specimens"
 msgstr "Spesimen anggota"
 
 msgid "Choose the specimen identifiers in the order on the external record. Each must belong to a different animal of the same species."
-msgstr "Pilih pengenal spesimen sesuai urutan pada catatan eksternal. Setiap spesimen harus berasal dari hewan yang berbeda dengan spesies yang sama."
+msgstr "Pilih pengenal spesimen sesuai urutan pada catatan eksternal. Setiap spesimen harus berasal dari hewan yang berbeda tetapi satu spesies."
 
 msgid "Choose a listed specimen from this accession."
 msgstr "Pilih spesimen aksesi ini dari daftar."
@@ -327,7 +327,7 @@ msgid "The accession or its specimens changed. Check the current membership and 
 msgstr "Aksesi atau spesimennya telah berubah. Periksa anggota pool saat ini, lalu simpan lagi."
 
 msgid "Choose eligible specimens of different animals of one species on this accession."
-msgstr "Pilih spesimen yang memenuhi syarat dari hewan-hewan berbeda dengan spesies yang sama pada aksesi ini."
+msgstr "Pilih spesimen yang memenuhi syarat dari hewan-hewan yang berbeda tetapi satu spesies pada aksesi ini."
 
 msgid "Change the membership or its order before saving."
 msgstr "Ubah anggota pool atau urutannya sebelum menyimpan."

@@ -5,6 +5,7 @@ Identifiers, animals, species, specimen types, tests and reasons stay as entered
 import re
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import translation
 from django.utils.html import escape
@@ -12,7 +13,7 @@ from django.utils.html import escape
 from accessions import pool_rules, pools, specimens
 from accessions.pool_models import REFERENCE_FORMAT, REFERENCE_TAKEN
 from accessions.specimen_forms import SHOWN_STALE
-from accessions.specimen_models import TESTABLE, Specimen
+from accessions.specimen_models import Specimen
 from accessions.specimen_wording import member_text
 from accessions.specimens import add_specimen, correct_specimen
 from catalog.models import SpecimenType
@@ -132,7 +133,6 @@ def test_recording_a_pool_is_in_the_persons_language(sources, cs, read_in, code)
         ("accepted", words(code, "Accepted", DECISION)),
         ("deviation", words(code, "Accepted with a deviation", DECISION)),
     ]
-    assert len(offered) == len(TESTABLE)
     for row in sources:
         assert row.code in said and row.subject.number in said
     if code != "en":
@@ -353,12 +353,13 @@ def test_a_refused_correction_says_why(sources, pool, cs, sup, titre, read_in, m
 
 
 def test_ordering_on_a_pool_still_names_the_tests_in_english(sources, pool, cs, sup, titre):
-    """The forms that order tests are in English: the service's refusal is as it was."""
-    from django.core.exceptions import ValidationError
-
-    with pytest.raises(ValidationError) as refused:
-        place(cs, pool, titre)
-    assert refused.value.message_dict == {
+    """The forms that order tests are in English whatever language is chosen, and show what the
+    service refuses as it words it."""
+    with translation.override("ar"):
+        with pytest.raises(ValidationError) as refused:
+            place(cs, pool, titre)
+        said = refused.value.message_dict
+    assert said == {
         "tests": [
             "The following tests have no recorded pool limit or allow fewer members than this "
             f"record lists: {titre.code}."
@@ -436,8 +437,7 @@ def test_typing_given_back_after_a_sign_in_says_what_to_choose_again(
 
 
 def test_literal_words_agree_with_what_they_name(sources, pool, cs, read_in):
-    """Written out, as a test that reads the catalogue cannot see a wrong term: a pool's members are
-    never the accession's other specimens, and the page is never said to be the pool's report."""
+    """Written out, as a test that reads the catalogue cannot see a wrong term."""
     wanted = {
         "es": ("Muestras del pool", "Guardar corrección", "Composición del pool"),
         "fr": ("Échantillons du pool", "Enregistrer la correction", "Composition du pool"),

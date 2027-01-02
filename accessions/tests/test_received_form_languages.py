@@ -1,7 +1,7 @@
 """The forms that record, decide and correct a received specimen, and the bench's Receipt decisions
 page, in the person's language (core.language): what they show, offer, confirm and refuse, and what
 they say when typing is given back after a sign-in. Identifiers, animals, specimen types, rejection
-reasons and what staff wrote stay as entered, and the form that records a pool stays in English."""
+reasons and what staff wrote stay as entered."""
 
 import datetime
 import re
