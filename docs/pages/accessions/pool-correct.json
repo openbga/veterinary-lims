@@ -56,6 +56,10 @@
         {
           "label": "Changed records",
           "description": "If the accession, membership or listed specimens change while the page is open, the save is refused. Check the current list and your entries before saving again."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, choices, buttons and messages. Identifiers, animal numbers, species, references from a many-animal receipt and reasons stay as entered. The pool's page, where a save takes you, is in that language too. This help is in English."
         }
       ]
     }
@@ -70,6 +74,8 @@
     "accessions/pool_selectors.py",
     "accessions/specimen_permissions.py",
     "accessions/templates/accessions/pool_form.html",
-    "accessions/tests/test_pool_records.py"
+    "accessions/tests/test_pool_records.py",
+    "accessions/specimen_wording.py",
+    "accessions/tests/test_pool_form_languages.py"
   ]
 }

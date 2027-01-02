@@ -1,30 +1,44 @@
-"""Signed, ordered selections scoped to one accession."""
+"""Signed, ordered selections scoped to one accession, in the person's language (core.language).
+Identifiers, species and what staff wrote stay as recorded, each set apart where markup cannot do
+it."""
 
 from django import forms
 from django.core import signing
 from django.core.exceptions import NON_FIELD_ERRORS
-from django.utils import translation
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
-from core.forms import REASON_HELP, GroupedForm, StyledForm, in_english
+from core.forms import REASON_HELP, GroupedForm, StyledForm
 
 from .pools import STALE
-from .specimen_forms import ADD_FIELDS, SHOWN_SALT, ShownField, SpecimenForm
-from .specimen_models import TESTABLE, Decision
+from .specimen_forms import (
+    ADD_FIELDS,
+    SENTENCES,
+    SHOWN_SALT,
+    NamedRefusals,
+    ShownField,
+    SpecimenForm,
+)
+from .specimen_models import TESTABLE
+from .specimen_wording import member_text
+from .wording import DECISION_NAMES
 
 
 def _members():
     return forms.TypedMultipleChoiceField(
-        label="Member specimens",
+        label=_("Member specimens"),
         coerce=int,
-        help_text="Choose the specimen identifiers in the order on the external record. "
-        "Each must belong to a different animal of the same species.",
-        error_messages={"invalid_choice": "Choose a listed specimen from this accession."},
+        help_text=_(
+            "Choose the specimen identifiers in the order on the external record. Each must "
+            "belong to a different animal of the same species."
+        ),
+        error_messages={"invalid_choice": _("Choose a listed specimen from this accession.")},
     )
 
 
 def _ordered_choices(form, members):
     # On a redraw Tom Select reads the selected native options in document order.
-    labels = {str(key): label for key, label in form.options.labels.items()}
+    labels = {str(key): member_text(row) for key, row in form.options.specimens.items()}
     ordered = dict.fromkeys([*map(str, members), *labels])
     form.fields["members"].choices = [(pk, labels[pk]) for pk in ordered if pk in labels]
 
@@ -43,14 +57,13 @@ def _restore(form, original, given):
     else:
         given["members"] = form.initial["members"] = []
         bound = form["members"]
-        bound.field.help_text = bound.help_text = f"{bound.help_text} {STALE}"
+        message = SENTENCES.format(first=bound.help_text, second=gettext(STALE))
+        bound.field.help_text = bound.help_text = message
 
 
 class RecordPoolForm(SpecimenForm):
-    worded = False  # its page is still in English
-
     groups = (
-        ("Existing pool", (("reference", "col-12"), ("members", "col-12"))),
+        (_("Existing pool"), (("reference", "col-12"), ("members", "col-12"))),
         *SpecimenForm.groups,
     )
     fields_used = (
@@ -64,30 +77,27 @@ class RecordPoolForm(SpecimenForm):
     )
     reference = forms.CharField(
         max_length=60,
-        label="External pool identifier",
-        help_text="Copy the identifier from the record. It stays fixed on this accession.",
+        label=_("External pool identifier"),
+        help_text=_("Copy the identifier from the record. It stays fixed on this accession."),
     )
     members = _members()
 
     def __init__(self, *args, options, **kwargs):
         self.options = options
         super().__init__(*args, **kwargs)
-        in_english(self)
         self.fields["containers"].initial = None
-        self.fields["decision"].choices = [(d.value, d.label) for d in Decision if d in TESTABLE]
-        self.fields["decision"].help_text = "Copy the recorded receipt decision."
+        self.fields["decision"].choices = [(d, DECISION_NAMES[d]) for d in TESTABLE]
+        self.fields["decision"].help_text = _("Copy the recorded receipt decision.")
         self.initial["collected_on"] = self.accession.collected_on
         _offer(self, options)
 
     def draw_offer(self):
-        with translation.override("en"):
-            super().draw_offer()
+        super().draw_offer()
         self.offer["pool"] = self.options.claim
         self.initial["shown"] = signing.dumps(self.offer, salt=SHOWN_SALT, compress=True)
 
     def restore_kept_claim(self, value, given):
-        with translation.override("en"):
-            super().restore_kept_claim(value, given)
+        super().restore_kept_claim(value, given)
         _restore(self, (self._read_claim(value) or {}).get("pool"), given)
 
     def clean(self):
@@ -102,13 +112,13 @@ class RecordPoolForm(SpecimenForm):
         return {**super().values(), "pool_shown": self.options.claim}
 
 
-class CorrectPoolForm(GroupedForm, StyledForm, forms.Form):
+class CorrectPoolForm(NamedRefusals, GroupedForm, StyledForm, forms.Form):
     kept_claim = "pool_shown"
-    groups = (("Pool membership", (("members", "col-12"), ("reason", "col-12"))),)
+    groups = ((_("Pool membership"), (("members", "col-12"), ("reason", "col-12"))),)
     members = _members()
     reason = forms.CharField(
-        label="Reason for correction",
-        help_text=REASON_HELP,
+        label=_("Reason for correction"),
+        help_text=_(REASON_HELP),
         widget=forms.Textarea(attrs={"rows": 2}),
     )
     pool_shown = ShownField(required=False, widget=forms.HiddenInput)

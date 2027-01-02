@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:39-0500\n"
+"POT-Creation-Date: 2027-01-02 07:51-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -275,11 +275,66 @@ msgstr "Los resultados de %(names)s están revisados: los datos con los que se e
 msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
 msgstr "Esta muestra conserva el animal que figura en su orden oficial cancelada. Registre otra muestra para otro animal."
 
+msgid "Member specimens"
+msgstr "Muestras del pool"
+
+msgid "Choose the specimen identifiers in the order on the external record. Each must belong to a different animal of the same species."
+msgstr "Elija los identificadores de las muestras en el orden del registro externo. Cada muestra debe ser de un animal distinto de la misma especie."
+
+msgid "Choose a listed specimen from this accession."
+msgstr "Elija de la lista una muestra de este ingreso."
+
+msgid "Existing pool"
+msgstr "Pool existente"
+
+msgid "External pool identifier"
+msgstr "Identificador externo del pool"
+
+msgid "Copy the identifier from the record. It stays fixed on this accession."
+msgstr "Copie el identificador del registro externo. En este ingreso ya no se podrá cambiar."
+
+msgid "Copy the recorded receipt decision."
+msgstr "Copie la decisión de recepción registrada."
+
+msgid "Pool membership"
+msgstr "Composición del pool"
+
+msgid "Use up to 60 printable characters with at least one letter or digit."
+msgstr "Use hasta 60 caracteres imprimibles, con al menos una letra o un dígito."
+
+msgid "This pool identifier is already on the accession."
+msgstr "Este identificador de pool ya está en el ingreso."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "Este ingreso tiene un informe publicado. Sus registros de pools ya no cambian."
 
+msgid "A final report has been released. No new pool can be recorded on this accession."
+msgstr "Se ha publicado un informe final. Ya no se puede registrar ningún pool nuevo en este ingreso."
+
 msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
 msgstr "Esta muestra forma parte actualmente de un pool. Debe conservar su animal, su tipo y su aptitud para las pruebas."
+
+#, python-format
+msgid "The following tests have no recorded pool limit or allow fewer members than this record lists: %(names)s."
+msgstr "Las siguientes pruebas no tienen registrado un límite de pool o admiten menos muestras de las que figuran en este registro: %(names)s."
+
+msgid "Record pool"
+msgstr "Registrar pool"
+
+msgid "Correct pool membership"
+msgstr "Corregir la composición del pool"
+
+msgid "Save correction"
+msgstr "Guardar corrección"
+
+msgid "The accession or its specimens changed. Check the current membership and save again."
+msgstr "El ingreso o sus muestras han cambiado. Revise la composición actual del pool y vuelva a guardar."
+
+msgid "Choose eligible specimens of different animals of one species on this accession."
+msgstr "Elija muestras aptas de animales distintos de una misma especie en este ingreso."
+
+msgid "Change the membership or its order before saving."
+msgstr "Cambie la composición del pool o su orden antes de guardar."
 
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "Una orden de este pool tiene resultados. Su composición ya no cambia."
@@ -602,6 +657,11 @@ msgstr "{specimen}: {decision}."
 msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "Tubo %(reference)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -752,11 +812,6 @@ msgstr "El remitente"
 msgid "(demonstration)"
 msgstr "(demostración)"
 
-#, python-format
-msgctxt "receipt"
-msgid "Tube %(reference)s"
-msgstr "Tubo %(reference)s"
-
 msgid "Laboratory indicators"
 msgstr "Indicadores del laboratorio"
 
@@ -831,6 +886,20 @@ msgid "Specimen identifier"
 msgstr "Identificador de la muestra"
 
 #, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Each correction keeps the earlier list and its reason."
+msgstr "Ingreso <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Cada corrección conserva la lista anterior y el motivo."
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole."
+msgstr "Ingreso <span class=\"vr-id\">%(number)s</span>. Registre un pool existente a partir de la lista de muestras recibida. Sus resultados corresponden al pool en su conjunto."
+
+msgid "No eligible specimens"
+msgstr "No hay muestras aptas"
+
+msgid "This accession has no eligible individual specimens to list."
+msgstr "Este ingreso no tiene muestras individuales aptas que mostrar."
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "Ingreso <span class=\"vr-id\">%(number)s</span>"
 
@@ -847,9 +916,6 @@ msgstr "Esta muestra no admite pruebas. El informe la incluye con el motivo: <bd
 msgid "This specimen takes no tests until it is accepted."
 msgstr "Esta muestra no admite pruebas hasta que se acepte."
 
-msgid "External pool identifier"
-msgstr "Identificador externo del pool"
-
 msgid "Receipt decision of source"
 msgstr "Decisión de recepción de la muestra de origen"
 
@@ -859,12 +925,6 @@ msgstr "(la del ingreso)"
 
 msgid "Recorded by"
 msgstr "Registrada por"
-
-msgid "Pool membership"
-msgstr "Composición del pool"
-
-msgid "Correct pool membership"
-msgstr "Corregir la composición del pool"
 
 #, python-format
 msgid "Membership %(number)s (current)"
@@ -9468,6 +9528,9 @@ msgstr[2] "%(days)s días laborables"
 
 msgid "Accession, specimen or test"
 msgstr "Ingreso, muestra o prueba"
+
+#~ msgid "A reason is required."
+#~ msgstr "El motivo es obligatorio."
 
 #~ msgctxt "confirm the animal"
 #~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."

@@ -24,8 +24,14 @@ from .pool_selectors import has_pool_results, member_choices
 from .specimen_models import TESTABLE, Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 
-STALE = "The accession or its specimens changed. Check the current membership and save again."
-ELIGIBLE = "Choose eligible specimens of different animals of one species on this accession."
+# Each refusal the forms show is marked; the forms word it (accessions.pool_forms).
+STALE = gettext_noop(
+    "The accession or its specimens changed. Check the current membership and save again."
+)
+ELIGIBLE = gettext_noop(
+    "Choose eligible specimens of different animals of one species on this accession."
+)
+UNCHANGED = gettext_noop("Change the membership or its order before saving.")
 HAS_RESULTS = gettext_noop("An order on this pool has results. Its membership is fixed.")
 
 
@@ -45,7 +51,7 @@ def _selected(options, members, shown):
     ):
         raise ValidationError({"members": ELIGIBLE})
     if tuple(members) == options.current:
-        raise ValidationError({"members": "Change the membership or its order before saving."})
+        raise ValidationError({"members": UNCHANGED})
     return selected
 
 

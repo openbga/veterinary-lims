@@ -1,10 +1,10 @@
 """What a specimen's own page says of it, in the person's language (core.language): its kind,
 condition on arrival and receipt decision, its source, its orders, its history, and what the page
-confirms or refuses after one of its forms. The forms of a received and of a derived specimen and
-the bench's Receipt decisions page take their words here too; those of a pool and those that order
-tests are still in English. In English these are the words of the models. Identifiers,
-names, specimen types, reasons and every text staff wrote stay as recorded, each set apart so that
-it keeps its order right to left."""
+confirms or refuses after one of its forms. The forms of a received, a derived and a pooled specimen
+and the bench's Receipt decisions page take their words here too; those that order tests are still
+in English. In English these are the words of the models. Identifiers, names, specimen types,
+reasons and every text staff wrote stay as recorded, each set apart so that it keeps its order right
+to left."""
 
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -21,6 +21,7 @@ from core.templatetags.interface_language import in_order
 from runs.wording import apart, isolated, specimen_name, specimen_text
 
 from .models import COLLECTION_BASIS_FIELDS
+from .pool_models import original_receipt
 from .specimen_models import ContainerProblem, CoolantState, DerivedKind
 from .wording import DECISION_NAMES, worded_subject
 
@@ -156,6 +157,19 @@ def worded_card(specimen):
     else:
         specimen.subject_name = in_order(subject.label)
     return specimen
+
+
+def member_text(specimen):
+    """`specimen` as a pool's forms offer it, worded as pool_selectors.member_choices labels it:
+    its identifier, its animal's number, its row on a many-animal receipt and its species."""
+    subject = specimen.subject
+    parts = [specimen_text(specimen), isolated(subject.number)]
+    row = original_receipt(specimen, subject)
+    if row is not None:
+        reference = isolated(row.reference)
+        tube = pgettext("receipt", "Tube %(reference)s") % {"reference": reference}
+        parts.append(tube if row.is_tube else reference)
+    return " · ".join([*parts, isolated(subject.species_name)])
 
 
 def source_decision(received, url):

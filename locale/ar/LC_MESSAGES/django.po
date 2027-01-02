@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:39-0500\n"
+"POT-Creation-Date: 2027-01-02 07:51-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -281,11 +281,66 @@ msgstr "رُوجعت نتائج %(names)s: البيانات التي قُيّم�
 msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
 msgstr "تحتفظ هذه العينة بالحيوان المذكور في طلبها الرسمي الملغى. سجّل عينة منفصلة لحيوان آخر."
 
+msgid "Member specimens"
+msgstr "العينات المكوِّنة"
+
+msgid "Choose the specimen identifiers in the order on the external record. Each must belong to a different animal of the same species."
+msgstr "اختر معرّفات العينات بالترتيب الوارد في السجل الخارجي. يجب أن تكون كل عينة من حيوان مختلف من النوع الحيواني نفسه."
+
+msgid "Choose a listed specimen from this accession."
+msgstr "اختر من القائمة عينة من سجل الاستقبال هذا."
+
+msgid "Existing pool"
+msgstr "عينة مجمَّعة موجودة"
+
+msgid "External pool identifier"
+msgstr "المعرّف الخارجي للعينة المجمَّعة"
+
+msgid "Copy the identifier from the record. It stays fixed on this accession."
+msgstr "انسخ المعرّف من السجل الخارجي. لا يمكن تغييره بعد ذلك في سجل الاستقبال هذا."
+
+msgid "Copy the recorded receipt decision."
+msgstr "انسخ قرار الاستلام المسجَّل."
+
+msgid "Pool membership"
+msgstr "مكونات العينة المجمَّعة"
+
+msgid "Use up to 60 printable characters with at least one letter or digit."
+msgstr "استخدم ما لا يزيد على 60 حرفًا أو رمزًا قابلًا للطباعة، بينها حرف أو رقم واحد على الأقل."
+
+msgid "This pool identifier is already on the accession."
+msgstr "معرّف العينة المجمَّعة هذا موجود بالفعل في سجل الاستقبال."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "صدر تقرير لسجل الاستقبال هذا. لم يعد ممكنًا تغيير سجلات العينات المجمَّعة فيه."
 
+msgid "A final report has been released. No new pool can be recorded on this accession."
+msgstr "صدر تقرير نهائي. لم يعد ممكنًا تسجيل عينة مجمَّعة جديدة في سجل الاستقبال هذا."
+
 msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
 msgstr "هذه العينة حاليًا من مكونات عينة مجمَّعة. يجب أن تحتفظ بحيوانها ونوعها وصلاحيتها للفحص."
+
+#, python-format
+msgid "The following tests have no recorded pool limit or allow fewer members than this record lists: %(names)s."
+msgstr "الفحوص التالية ليس لها حد مسجَّل لعدد عينات العينة المجمَّعة، أو تسمح بعدد أقل مما يرد في هذا السجل: %(names)s."
+
+msgid "Record pool"
+msgstr "تسجيل عينة مجمَّعة"
+
+msgid "Correct pool membership"
+msgstr "تصحيح مكونات العينة المجمَّعة"
+
+msgid "Save correction"
+msgstr "حفظ التصحيح"
+
+msgid "The accession or its specimens changed. Check the current membership and save again."
+msgstr "تغيّر سجل الاستقبال أو عيناته. راجع المكونات الحالية للعينة المجمَّعة ثم احفظ مرة أخرى."
+
+msgid "Choose eligible specimens of different animals of one species on this accession."
+msgstr "اختر عينات صالحة للفحص من حيوانات مختلفة من نوع حيواني واحد في سجل الاستقبال هذا."
+
+msgid "Change the membership or its order before saving."
+msgstr "غيّر مكونات العينة المجمَّعة أو ترتيبها قبل الحفظ."
 
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "لأحد أوامر الفحص على هذه العينة المجمَّعة نتائج. لم يعد ممكنًا تغيير مكوناتها."
@@ -608,6 +663,11 @@ msgstr "{specimen}: {decision}."
 msgid "Pool %(number)s"
 msgstr "عينة مجمَّعة %(number)s"
 
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "أنبوب %(reference)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -761,11 +821,6 @@ msgstr "المرسِل"
 msgid "(demonstration)"
 msgstr "(تجريبية)"
 
-#, python-format
-msgctxt "receipt"
-msgid "Tube %(reference)s"
-msgstr "أنبوب %(reference)s"
-
 msgid "Laboratory indicators"
 msgstr "مؤشرات المختبر"
 
@@ -840,6 +895,20 @@ msgid "Specimen identifier"
 msgstr "معرّف العينة"
 
 #, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Each correction keeps the earlier list and its reason."
+msgstr "سجل الاستقبال <span class=\"vr-id\">%(number)s</span>، العينة المجمَّعة <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). يحتفظ كل تصحيح بالقائمة السابقة وبسبب التصحيح."
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole."
+msgstr "سجل الاستقبال <span class=\"vr-id\">%(number)s</span>. سجّل عينة مجمَّعة موجودة من قائمة المكونات الواردة. تخص نتائجها العينة المجمَّعة ككل."
+
+msgid "No eligible specimens"
+msgstr "لا عينات صالحة للفحص"
+
+msgid "This accession has no eligible individual specimens to list."
+msgstr "لا توجد في سجل الاستقبال هذا عينات فردية صالحة للفحص لعرضها."
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "سجل الاستقبال <span class=\"vr-id\">%(number)s</span>"
 
@@ -856,9 +925,6 @@ msgstr "لا تُجرى فحوص على هذه العينة. ويدرجها ال
 msgid "This specimen takes no tests until it is accepted."
 msgstr "لا تُجرى فحوص على هذه العينة قبل قبولها."
 
-msgid "External pool identifier"
-msgstr "المعرّف الخارجي للعينة المجمَّعة"
-
 msgid "Receipt decision of source"
 msgstr "قرار استلام العينة المصدر"
 
@@ -868,12 +934,6 @@ msgstr "(من سجل الاستقبال)"
 
 msgid "Recorded by"
 msgstr "سجّلها"
-
-msgid "Pool membership"
-msgstr "مكونات العينة المجمَّعة"
-
-msgid "Correct pool membership"
-msgstr "تصحيح مكونات العينة المجمَّعة"
 
 #, python-format
 msgid "Membership %(number)s (current)"
@@ -9705,6 +9765,9 @@ msgstr[5] "%(days)s يوم عمل"
 
 msgid "Accession, specimen or test"
 msgstr "سجل الاستقبال أو العينة أو الفحص"
+
+#~ msgid "A reason is required."
+#~ msgstr "السبب مطلوب."
 
 #~ msgctxt "confirm the animal"
 #~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."

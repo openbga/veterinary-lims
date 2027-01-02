@@ -4,6 +4,18 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
+## January 2027 (2027-01-02)
+
+### Low impact
+
+- **Changed:** The forms that record and correct a pool in each person's language (2027-01-02, Accessions)
+
+  **Record pool** and **Correct pool membership** are now in the language each person chose: their fields, help,
+  choices, buttons, messages and why a list is refused.
+
+  Identifiers, animal numbers, species, specimen types, tests and reasons stay as entered. The forms that order tests,
+  and an accession's own page, are still in English.
+
 ## December 2026 (2026-12-08 to 2026-12-31)
 
 ### High impact

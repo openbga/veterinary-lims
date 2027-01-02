@@ -4,11 +4,16 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from animals.models import KEY_MAX
 from core.blank_text import NOT_BLANK_PATTERN
 
-REFERENCE_FORMAT = "Use up to 60 printable characters with at least one letter or digit."
+# Worded by the form that records a pool (accessions.pool_forms).
+REFERENCE_FORMAT = gettext_noop(
+    "Use up to 60 printable characters with at least one letter or digit."
+)
+REFERENCE_TAKEN = gettext_noop("This pool identifier is already on the accession.")
 
 
 def original_receipt(specimen, subject):
@@ -36,7 +41,7 @@ class Pool(models.Model):
             models.UniqueConstraint(
                 fields=["accession", "reference_key"],
                 name="pool_reference_per_accession",
-                violation_error_message="This pool identifier is already on the accession.",
+                violation_error_message=REFERENCE_TAKEN,
             ),
             models.CheckConstraint(
                 condition=~Q(reference_key="") & ~Q(reference__regex=r"[[:cntrl:]]"),

@@ -48,7 +48,6 @@ from core.language import LANGUAGE_KEY
 from core.models import AuditEvent, UserPreference
 
 from .language_fixtures import (
-    CHOSEN,
     EVERY,
     body_in,
     in_words,
@@ -795,58 +794,6 @@ def test_the_history_stores_the_same_values_in_any_language(accession, serum, le
     assert after["coolant_state"] == "dry_ice" and after["container_problems"] == ["leaked"]
     assert after["decision"] == "rejected" and after["rejection_reason_label"] == leaked.label
     assert after["specimen_type_name"] == serum.name
-
-
-@pytest.mark.parametrize("code", CHOSEN)
-def test_the_form_that_records_a_pool_stays_in_english(sources, cs, read_in, code):
-    url = reverse("accessions:pool-add", args=[sources[0].accession_id])
-    client = read_in("en", cs)
-    data = typed(client, url, reference="EXT-A", decision="deviation")
-    english = main_part(client.get(url))[1]
-    client = read_in(code, cs)
-    page = client.get(url)
-    tag, body = main_part(page)
-    assert 'lang="en"' in tag
-
-    def own(text):
-        """What the page itself says: the controls' words around it are the frame's."""
-        inside = re.findall(r"<(legend|label|option|h1)\b[^>]*>(.*?)</\1>", text, re.S)
-        helps = re.findall(r'class="form-text"[^>]*>(.*?)</div>', text, re.S)
-        return [plain(found) for _tag, found in inside] + [plain(found) for found in helps]
-
-    assert own(body) == own(english) and len(own(body)) > 30
-    assert "\u2066" not in body
-    data |= {"members": [row.pk for row in sources], "coolant_state": "cold", "containers": "1"}
-    data["specimen_type"] = sources[0].specimen_type_id
-    errors = client.post(url, data).context["form"].errors
-    assert errors == {"deviation": [specimens.REQUIRED], "report_statement": [specimens.REQUIRED]}
-    errors = client.post(url, data | {"shown": ""}).context["form"].errors
-    assert errors == {"__all__": [SHOWN_STALE]}
-
-
-def test_a_pool_form_given_back_after_a_sign_in_stays_in_english(
-    client, sources, serum, cs, sup, monkeypatch
-):
-    UserPreference.objects.create(user=cs, key=LANGUAGE_KEY, value="ar")
-    edits = {"specimen_type": str(serum.pk), "coolant_state": "cold", "decision": "accepted"}
-
-    def intervene():
-        update_specimen_type(
-            actor=sup,
-            specimen_type_id=serum.pk,
-            expected_revision=serum.revision,
-            reason="Use the revised name.",
-            name="Revised serum",
-        )
-
-    pages = []
-    get = client.get
-    monkeypatch.setattr(client, "get", lambda *args: pages.append(get(*args)) or pages[-1])
-    url = reverse("accessions:pool-add", args=[sources[0].accession_id])
-    assert recover(client, cs, url, edits, intervene)["specimen_type"] == ""
-    help_text = str(pages[-1].context["form"].fields["specimen_type"].help_text)
-    assert "The original wording could not be confirmed after sign-in." in help_text
-    assert plain(help_text) in plain(main_part(pages[-1])[1])
 
 
 def test_the_offer_of_a_correction_leaves_out_what_it_cannot_become(add, pending):

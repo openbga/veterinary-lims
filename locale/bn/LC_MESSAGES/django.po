@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 23:39-0500\n"
+"POT-Creation-Date: 2027-01-02 07:51-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -273,11 +273,66 @@ msgstr "%(names)s-এর ফলাফল পর্যালোচনা কর�
 msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
 msgstr "এই নমুনাটি তার বাতিল করা সরকারি অর্ডারে উল্লেখ করা প্রাণীরই থাকবে। অন্য প্রাণীর জন্য আলাদা নমুনা রেকর্ড করুন।"
 
+msgid "Member specimens"
+msgstr "অন্তর্ভুক্ত নমুনা"
+
+msgid "Choose the specimen identifiers in the order on the external record. Each must belong to a different animal of the same species."
+msgstr "বাহ্যিক রেকর্ডের ক্রম অনুযায়ী নমুনার শনাক্তকারীগুলো বেছে নিন। প্রতিটি নমুনা একই প্রজাতির আলাদা প্রাণীর হতে হবে।"
+
+msgid "Choose a listed specimen from this accession."
+msgstr "তালিকা থেকে এই অ্যাক্সেশনের একটি নমুনা বেছে নিন।"
+
+msgid "Existing pool"
+msgstr "বিদ্যমান পুল"
+
+msgid "External pool identifier"
+msgstr "পুলের বাহ্যিক শনাক্তকারী"
+
+msgid "Copy the identifier from the record. It stays fixed on this accession."
+msgstr "শনাক্তকারীটি বাহ্যিক রেকর্ডে যেমন আছে তেমনই লিখুন। এই অ্যাক্সেশনে এটি পরে আর বদলানো যায় না।"
+
+msgid "Copy the recorded receipt decision."
+msgstr "রেকর্ড করা গ্রহণ-সিদ্ধান্তটিই বেছে নিন।"
+
+msgid "Pool membership"
+msgstr "পুলের নমুনা"
+
+msgid "Use up to 60 printable characters with at least one letter or digit."
+msgstr "সর্বাধিক 60টি মুদ্রণযোগ্য অক্ষর বা চিহ্ন ব্যবহার করুন, যার মধ্যে অন্তত একটি অক্ষর বা অঙ্ক থাকবে।"
+
+msgid "This pool identifier is already on the accession."
+msgstr "পুলের এই শনাক্তকারীটি অ্যাক্সেশনে আগে থেকেই আছে।"
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "এই অ্যাক্সেশনের রিপোর্ট প্রকাশিত হয়েছে। এর পুলের রেকর্ড আর বদলানো যায় না।"
 
+msgid "A final report has been released. No new pool can be recorded on this accession."
+msgstr "চূড়ান্ত রিপোর্ট প্রকাশিত হয়েছে। এই অ্যাক্সেশনে আর নতুন পুল রেকর্ড করা যায় না।"
+
 msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
 msgstr "এই নমুনাটি বর্তমানে একটি পুলের অংশ। এর প্রাণী, ধরন ও পরীক্ষার যোগ্যতা একই থাকতে হবে।"
+
+#, python-format
+msgid "The following tests have no recorded pool limit or allow fewer members than this record lists: %(names)s."
+msgstr "এই পরীক্ষাগুলোর জন্য পুলের সীমা রেকর্ড করা নেই, অথবা এগুলো এই রেকর্ডে থাকা নমুনার চেয়ে কম নমুনার অনুমতি দেয়: %(names)s।"
+
+msgid "Record pool"
+msgstr "পুল রেকর্ড করুন"
+
+msgid "Correct pool membership"
+msgstr "পুলের নমুনা সংশোধন করুন"
+
+msgid "Save correction"
+msgstr "সংশোধন সংরক্ষণ করুন"
+
+msgid "The accession or its specimens changed. Check the current membership and save again."
+msgstr "অ্যাক্সেশন বা এর নমুনায় পরিবর্তন হয়েছে। পুলের বর্তমান নমুনাগুলো দেখে নিয়ে আবার সংরক্ষণ করুন।"
+
+msgid "Choose eligible specimens of different animals of one species on this accession."
+msgstr "এই অ্যাক্সেশনের একই প্রজাতির আলাদা আলাদা প্রাণীর যোগ্য নমুনা বেছে নিন।"
+
+msgid "Change the membership or its order before saving."
+msgstr "সংরক্ষণের আগে পুলের নমুনা বা এগুলোর ক্রম পরিবর্তন করুন।"
 
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "এই পুলের একটি অর্ডারের ফলাফল আছে। এর নমুনাগুলো আর বদলানো যায় না।"
@@ -600,6 +655,11 @@ msgstr "{specimen}: {decision}।"
 msgid "Pool %(number)s"
 msgstr "পুল %(number)s"
 
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "টিউব %(reference)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -749,11 +809,6 @@ msgstr "প্রেরক"
 msgid "(demonstration)"
 msgstr "(ডেমো)"
 
-#, python-format
-msgctxt "receipt"
-msgid "Tube %(reference)s"
-msgstr "টিউব %(reference)s"
-
 msgid "Laboratory indicators"
 msgstr "ল্যাবরেটরির সূচক"
 
@@ -828,6 +883,20 @@ msgid "Specimen identifier"
 msgstr "নমুনার শনাক্তকারী"
 
 #, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, pool <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>). Each correction keeps the earlier list and its reason."
+msgstr "অ্যাক্সেশন <span class=\"vr-id\">%(number)s</span>, পুল <span class=\"vr-id vr-id-wrap vr-id-whole\">%(pool)s</span> (<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>)। প্রতিটি সংশোধনে আগের তালিকা ও সংশোধনের কারণ রাখা হয়।"
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole."
+msgstr "অ্যাক্সেশন <span class=\"vr-id\">%(number)s</span>। পাওয়া তালিকা অনুযায়ী বিদ্যমান পুল রেকর্ড করুন। এর ফলাফল পুরো পুলের।"
+
+msgid "No eligible specimens"
+msgstr "কোনো যোগ্য নমুনা নেই"
+
+msgid "This accession has no eligible individual specimens to list."
+msgstr "এই অ্যাক্সেশনে দেখানোর মতো কোনো যোগ্য একক নমুনা নেই।"
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "অ্যাক্সেশন <span class=\"vr-id\">%(number)s</span>"
 
@@ -844,9 +913,6 @@ msgstr "এই নমুনায় কোনো পরীক্ষা কর�
 msgid "This specimen takes no tests until it is accepted."
 msgstr "গৃহীত না হওয়া পর্যন্ত এই নমুনায় কোনো পরীক্ষা করা যায় না।"
 
-msgid "External pool identifier"
-msgstr "পুলের বাহ্যিক শনাক্তকারী"
-
 msgid "Receipt decision of source"
 msgstr "উৎস নমুনার গ্রহণ-সিদ্ধান্ত"
 
@@ -856,12 +922,6 @@ msgstr "(অ্যাক্সেশনের তারিখ)"
 
 msgid "Recorded by"
 msgstr "রেকর্ড করেছেন"
-
-msgid "Pool membership"
-msgstr "পুলের নমুনা"
-
-msgid "Correct pool membership"
-msgstr "পুলের নমুনা সংশোধন করুন"
 
 #, python-format
 msgid "Membership %(number)s (current)"
@@ -9389,6 +9449,9 @@ msgstr[1] "%(days)s কর্মদিবস"
 
 msgid "Accession, specimen or test"
 msgstr "অ্যাক্সেশন, নমুনা বা পরীক্ষা"
+
+#~ msgid "A reason is required."
+#~ msgstr "কারণ আবশ্যক।"
 
 #~ msgctxt "confirm the animal"
 #~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
